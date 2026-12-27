@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>地理手记 · 自然地理互动实验室</title>
+<title>地理手记 · 浙江高考地理选考</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 39%,#fff 32%,#f5f6f8);color:#202226;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;grid-template-rows:auto 1fr auto}
@@ -12,10 +12,10 @@ header,footer{display:flex;align-items:center;justify-content:space-between;marg
 h1,header button{display:flex;align-items:center;gap:11px}
 h1{font-size:19px;font-weight:600;letter-spacing:1px}
 header button{font-size:14px;gap:7px;color:#565960;padding:10px 0}
-main{display:grid;grid-template-columns:repeat(4,1fr);width:min(90vw,1220px);margin:auto;gap:40px 0;padding:36px 0}
+main{display:grid;grid-template-columns:repeat(5,1fr);width:min(90vw,1220px);margin:auto;gap:40px 0;padding:36px 0}
 .topic{display:grid;justify-items:center;font-size:clamp(17px,1.45vw,22px);font-weight:500;letter-spacing:.05em;border-radius:24px}
 small{font:12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.05em;color:#797e86;margin-top:8px}
-.orb{width:min(15vw,208px);aspect-ratio:1;position:relative;display:block;margin-bottom:35px;isolation:isolate}
+.orb{width:min(13.2vw,182px);aspect-ratio:1;position:relative;display:block;margin-bottom:35px;isolation:isolate}
 
 .sun{--tone:255 162 18;--pos:3.45% 2.8%}
 .plates{--tone:184 89 35;--pos:96.2% 2.8%}
@@ -94,13 +94,23 @@ main{grid-template-columns:repeat(2,1fr);gap:48px 0;padding:22px 0;width:94vw}
  .preview + .panel .orb{width:84px;margin-bottom:18px}
  .preview + .panel h2{font-size:21px}
 }
+.earthset{--tone:21 129 202}
+.earthset .glass{background:url(earth.png) center/106% 106%}
+.exam{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:20px;font-size:clamp(20px,1.9vw,28px);font-weight:500;letter-spacing:.1em;margin:0 0 1.6vw}
+.exam:before,.exam:after{content:"";height:1px;width:clamp(32px,5vw,76px);background:#cdd1d6}
+@media(max-width:740px){
+ main{gap:30px 0;padding:10px 0}
+ .topic:last-child{grid-column:1/-1;justify-self:center}
+ .topic .orb{width:min(27vw,136px);margin-bottom:14px}
+ .exam{gap:12px;font-size:18px}
+}
 @media(prefers-reduced-motion:reduce){*,:before,:after{transition:none!important}}
 </style>
 <header>
 <h1><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45"><g transform="rotate(28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="7" ry="14"/><path d="M2 16h28M4 9Q16 13 28 9M4 23Q16 19 28 23"/></g></svg>地理手记</h1>
 <button id="about"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5M10 5.5v1.8"/></svg>关于本站</button>
 </header>
-<main aria-label="地理专题"></main>
+<main aria-label="地理专题"><h2 class="exam">浙江高考 · 地理选考</h2></main>
 <footer>GEOGRAPHY NOTES</footer>
 <dialog aria-labelledby="title">
 <div class="veil"></div>
@@ -115,7 +125,8 @@ const topics=[
 ['sun','太阳视运动','Solar Motion','太阳天球视运动模型','同一地点，夏至和冬至的太阳分别从哪里升起？把纬度设为北纬 40°，切换日期并播放一天，再从地面视角比较日出方位和正午太阳高度。'],
 ['plates','板块边界','Plate Boundaries','世界板块边界速记','为什么有的地方隆起山脉，有的地方裂开海洋？在地图上对照喜马拉雅山脉和红海，看看两侧板块的运动方向，再用地貌判断边界类型。'],
 ['ocean','世界洋流','Ocean Currents','世界洋流速记','沿着北太平洋的洋流走一圈，看看海水在哪一侧向高纬流动，在哪一侧返回低纬。切换到大西洋，比较两个大洋的寒暖流分布。'],
-['front','锋面三视图','Weather Fronts','锋面三视图转换','天气图上的一条锋线，放到立体空间里是什么样子？选中冷锋，从俯视图转到立体图，再沿 AB 线切出剖面，观察冷暖气团的位置。']
+['front','锋面三视图','Weather Fronts','锋面三视图转换','天气图上的一条锋线，放到立体空间里是什么样子？选中冷锋，从俯视图转到立体图，再沿 AB 线切出剖面，观察冷暖气团的位置。'],
+['earthset','地落解题','Earthset','“地落”照片 · 第 24 题','绕月飞行时拍下的地球，为什么只亮了一弯？从拍摄时间推算晨线的位置，再拖动月球，分别从地球和月球观察亮面，逐一检验四个选项。']
 ]
 const $=s=>document.querySelector(s), box=$('dialog')
 const art=$('#art'), panel=$('.panel'), reduced=matchMedia('(prefers-reduced-motion:reduce)')
@@ -146,7 +157,7 @@ function show([id,,,title,desc],button){
  $('#enter').hidden=!id
  if(id){
   const frame=document.createElement('iframe')
-  frame.src=$('#enter').href='tools/'+id+'.html'
+  frame.src=$('#enter').href=id==='earthset'?'tools/earthset-q24/index.html':'tools/'+id+'.html'
   frame.inert=true
   frame.tabIndex=-1
   frame.setAttribute('aria-hidden','true')
@@ -200,7 +211,7 @@ for(const t of topics){
  }
  $('main').append(b)
 }
-$('#about').onclick=()=>show([null,,,'关于地理手记','作为一个空间想象能力较弱的文科生，我常常望着地理老师天马行空的画图板书出神，要费好大力气才能理解其中奥义。于是，我制作了这份地理手记，让难懂的太阳视运动、自然地图以及锋面的视图变化都动起来。'])
+$('#about').onclick=()=>show([null,,,'关于地理手记','作为一个空间想象能力较弱的文科生，我常常望着地理老师天马行空的画图板书出神，要费好大力气才能理解其中奥义。于是，我以浙江高考地理选考为背景，制作了这份地理手记，让难懂的太阳视运动、自然地图以及锋面的视图变化都动起来。'])
 $('#close').onclick=dismiss
 $('.veil').onclick=dismiss
 box.oncancel=e=>{e.preventDefault();dismiss()}

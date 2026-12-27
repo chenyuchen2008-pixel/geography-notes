@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地落 · 第24题推导动画</title>
+<style>
+  :root{
+    --bg:#070b16; --panel:#0e1526; --panel2:#121b31; --line:#22304d;
+    --text:#e6ecf7; --muted:#8fa0c0; --sun:#ffc94a; --day:#4aa3ff;
+    --cyan:#38e1d8; --ok:#4ade80; --bad:#f87171; --accent:#ffb347;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(ellipse at 15% 0%,#121c38 0,#070b16 55%);
+    color:var(--text); min-height:100vh;
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.5px}
+  header span{color:var(--muted);font-size:13px}
+  main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:16px;padding:16px 24px 8px}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  #stageWrap{position:relative;background:#04070f;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:3/2}
+  #stage{width:100%;height:100%;display:block}
+  #imgView{position:absolute;inset:0;display:none;flex-direction:column;gap:10px;padding:14px;background:#f4f2ec;overflow:auto}
+  #imgView img{width:100%;height:auto;border-radius:6px;display:block}
+  #panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-height:0}
+  #stepTag{font-size:12px;color:var(--cyan);letter-spacing:1px}
+  #stepTitle{font-size:20px;margin:2px 0 0;font-weight:600}
+  #stepBody{font-size:14.5px;line-height:1.75;color:#d5ddec}
+  #stepBody p{margin:0 0 8px}
+  #stepBody ul{margin:4px 0 8px;padding-left:1.1em}
+  #stepBody li{margin:2px 0}
+  .k{color:var(--accent)}
+  .c{color:var(--cyan)}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .verdict{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;margin-top:4px}
+  .verdict.ok{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4)}
+  .verdict.bad{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4)}
+  .optThumb{float:right;width:132px;margin:0 0 6px 10px;border-radius:6px;background:#fff}
+  .formula{font-family:"STIX Two Math","Times New Roman",serif;font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}
+  #insets{display:none;grid-template-columns:repeat(3,1fr);gap:10px}
+  .inset{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .inset .cap{font-size:12px;color:var(--muted)}
+  .inset img{width:100%;border-radius:6px;aspect-ratio:1/1;object-fit:cover;object-position:35% 40%}
+  .inset svg{width:100%;aspect-ratio:1/1}
+  .inset .read{font-size:12px;text-align:center;line-height:1.4;min-height:2.8em}
+  #bars{display:none;flex-direction:column;gap:6px;font-size:13px}
+  .bar{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+  .bar div{display:flex;align-items:center;justify-content:center;font-size:12px;white-space:nowrap;transition:none}
+  #sliderBox{display:none;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  #sliderBox input{flex:1;accent-color:var(--cyan)}
+  #sliderBox button{white-space:nowrap}
+  footer{display:flex;align-items:center;gap:10px;padding:8px 24px 20px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--cyan)}
+  button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  #dots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  #dots button{padding:4px 9px;font-size:12px;color:var(--muted)}
+  #dots button[aria-current="step"]{color:#04070f;background:var(--cyan);border-color:var(--cyan)}
+  .hint{color:var(--muted);font-size:12px}
+  /* SVG 文字统一加暗色描边：压在星空、色带、曲线上都能读清 */
+  #stage text{paint-order:stroke fill;stroke:#04070f;stroke-width:3.5px;stroke-linejoin:round;stroke-opacity:.9}
+@media(max-width:980px){
+main{grid-template-columns:minmax(0,1fr)}
+#stageWrap{width:100%}
+#panel,.inset,#sliderBox input{min-width:0}
+#dots{order:4;flex-basis:100%}
+}
+@media(max-width:520px){
+ header,main,footer{padding:12px}
+ header h1{font-size:16px}
+ #panel{padding:12px}
+ #insets{gap:4px}
+ .inset{padding:4px}
+ #sliderBox{flex-wrap:wrap}
+ footer{gap:6px}
+ button{padding:8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><a aria-label="返回主页" href="../../index.html" style="color:inherit;text-decoration:none;padding-right:.5em">‹</a>“地落”照片 · 第 24 题推导动画</h1>
+  <span>时区换算 → 俯视图中的晨昏线 → 从月球看地球 → 月相与地相互补</span>
+</header>
+
+<main>
+  <div id="stageWrap">
+    <svg id="stage" viewBox="0 0 900 600" role="img" aria-label="日地月位置示意动画">
+      <defs>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="dayG" x1="0" x2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2f7fd6"/></linearGradient>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd36b"/></marker>
+        <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cfd8ea"/></marker>
+        <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38e1d8"/></marker>
+      </defs>
+      <g id="stars"></g>
+
+      <!-- 俯视图 -->
+      <g id="topView">
+        <circle cx="95" cy="300" r="95" fill="url(#sunG)"/>
+        <circle cx="95" cy="300" r="46" fill="#ffd86b"/>
+        <text x="95" y="306" text-anchor="middle" font-size="18" fill="#7a4a00">日</text>
+        <g id="rays" stroke="#ffd36b" stroke-opacity=".35" stroke-width="1.5" marker-end="url(#arr)"></g>
+        <text x="300" y="150" text-anchor="middle" font-size="13" fill="#ffd36b" opacity=".7">太阳光</text>
+
+        <circle id="moonOrbit" cx="560" cy="300" r="190" fill="none" stroke="#5b6b8c" stroke-dasharray="4 6"/>
+        <path id="orbitArrow" fill="none" stroke="#cfd8ea" stroke-width="1.6" marker-end="url(#arrW)"/>
+        <g id="ghosts"></g>
+
+        <g id="earth">
+          <circle cx="560" cy="300" r="72" fill="#0d1b36" stroke="#2a3d66"/>
+          <path d="M560,228 A72,72 0 0 0 560,372 Z" fill="url(#dayG)"/>
+          <g id="meridians" stroke="#ffffff" stroke-opacity=".14"></g>
+          <line x1="560" y1="222" x2="560" y2="378" stroke="#ffe08a" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <circle cx="560" cy="300" r="3" fill="#fff"/>
+        </g>
+        <path id="visArc" fill="none" stroke="#38e1d8" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+        <line id="visLine" stroke="#38e1d8" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <line id="sight" stroke="#38e1d8" stroke-width="1.2" stroke-opacity=".6" stroke-dasharray="2 4" marker-end="url(#arrC)"/>
+        <g id="timeLabels" font-size="13" fill="#cfd8ea">
+          <text x="560" y="206" text-anchor="middle">6 时 · <tspan fill="#ffe08a">晨线</tspan></text>
+          <text x="560" y="402" text-anchor="middle">18 时 · <tspan fill="#ffe08a">昏线</tspan></text>
+          <text x="470" y="304" text-anchor="end">12 时</text>
+          <text x="650" y="304" text-anchor="start">0 时</text>
+        </g>
+        <path id="spinArrow" fill="none" stroke="#cfd8ea" stroke-width="1.6" marker-end="url(#arrW)"/>
+        <text id="spinLabel" font-size="12" fill="#cfd8ea">自转</text>
+
+        <g id="bj"><circle r="5" fill="#ff5d5d" stroke="#fff" stroke-width="1.2"/><text x="8" y="-6" font-size="12" fill="#ffd0d0">东八区(北京)</text></g>
+        <g id="au"><circle r="5" fill="#ffb347" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2"/><text x="-8" y="16" font-size="12" fill="#ffe1b0" text-anchor="end">澳大利亚(南半球)</text></g>
+
+        <g id="moon">
+          <circle r="24" fill="#2b303b" stroke="#6b7489"/>
+          <path d="M0,-24 A24,24 0 0 0 0,24 Z" fill="#dfe3ea"/>
+          <text y="-32" text-anchor="middle" font-size="13" fill="#e6ecf7">月球</text>
+        </g>
+        <text id="visLabel" font-size="12" fill="#38e1d8"></text>
+
+        <g id="clock" font-size="14" text-anchor="end">
+          <text x="880" y="34" fill="#ffd0d0" id="clockBJ"></text>
+          <text x="880" y="56" fill="#8fa0c0" id="clockW5"></text>
+        </g>
+        <text x="20" y="582" font-size="12" fill="#6f7f9f">北极上空俯视 · 示意图，不按比例</text>
+      </g>
+
+      <!-- 时区换算 -->
+      <g id="tzView" style="display:none">
+        <text x="450" y="70" text-anchor="middle" font-size="16" fill="#8fa0c0" id="tzZone">西五区</text>
+        <text x="450" y="150" text-anchor="middle" font-size="72" fill="#e6ecf7" font-family="Menlo,monospace" id="tzClock">16:41</text>
+        <text x="450" y="190" text-anchor="middle" font-size="16" fill="#ffb347" id="tzDelta"></text>
+        <g id="tzCells"></g>
+        <g id="tzMarker"><path d="M0,0 L-9,-16 L9,-16 Z" fill="#ff5d5d"/></g>
+        <g id="tzNotes"></g>
+      </g>
+
+      <!-- 潮汐锁定 / 第25题 -->
+      <g id="tidalView" style="display:none">
+        <text x="40" y="300" font-size="13" fill="#ffd36b" opacity=".8">太阳光 →</text>
+        <circle cx="450" cy="300" r="200" fill="none" stroke="#5b6b8c" stroke-dasharray="4 6"/>
+        <circle cx="450" cy="300" r="46" fill="#0d1b36" stroke="#2a3d66"/>
+        <path d="M450,254 A46,46 0 0 0 450,346 Z" fill="url(#dayG)"/>
+        <text x="450" y="305" text-anchor="middle" font-size="14" fill="#fff">地</text>
+        <line id="tdSight" stroke-width="1.6"/>
+        <g id="tdMoon">
+          <circle id="tdScOrbit" r="56" fill="none" stroke="#7d8aa8" stroke-dasharray="2 4"/>
+          <circle r="26" fill="#2b303b" stroke="#6b7489"/>
+          <path d="M0,-26 A26,26 0 0 0 0,26 Z" fill="#dfe3ea"/>
+          <path id="tdFlag" fill="#ff5d5d"/>
+        </g>
+        <g id="tdSc"><path d="M0,-6 L5,0 L0,6 L-5,0 Z" fill="#fff"/></g>
+        <text id="tdEvent" font-size="16" fill="#ffb347" text-anchor="middle"></text>
+        <g font-size="13" fill="#cfd8ea">
+          <text x="20" y="40"><tspan fill="#ff5d5d">▲</tspan> 月面观测点：月球自转周期 = 公转周期，它永远正对地球</text>
+          <text x="20" y="62">→ 站在月面上，地球几乎固定挂在天空同一处，不升也不落</text>
+          <text x="20" y="96"><tspan fill="#fff">◆</tspan> 飞船绕月飞行：绕到月球背面时，地球被月球挡住</text>
+          <text x="20" y="118">→ 视线 <tspan fill="#4ade80">畅通</tspan> / <tspan fill="#f87171">被挡</tspan> 的切换，就是飞船上看到的“地落”和“地出”</text>
+        </g>
+      </g>
+    </svg>
+    <div id="imgView" aria-label="题目原图">
+      <img src="assets/q-stem.jpg" alt="题干：2026年4月某日美国东部时间（西五区）16:41，宇航员在绕月飞行中拍下地落">
+      <img src="assets/q-figs.jpg" alt="图1绕月飞行轨道示意图，图2地落照片，及第24题四个选项">
+    </div>
+  </div>
+
+  <section id="panel" aria-live="polite">
+    <div>
+      <div id="stepTag"></div>
+      <h2 id="stepTitle"></h2>
+    </div>
+    <div id="stepBody"></div>
+    <div id="sliderBox">
+      <label for="phiSlider">月球位置</label>
+      <input id="phiSlider" type="range" min="0" max="360" step="1">
+      <button id="orbitToggle" type="button">暂停转动</button>
+    </div>
+    <div id="insets">
+      <div class="inset"><div class="cap">照片（图2）</div><img src="assets/photo.jpg" alt="地落照片：地球只亮了弯弯一部分"></div>
+      <div class="inset">
+        <div class="cap">从月球看地球</div>
+        <svg id="earthView" viewBox="-62 -62 124 124" aria-label="从月球看到的地球形状">
+          <circle r="50" fill="#0a1428" stroke="#24375f"/>
+          <path id="evLit" fill="#5fb0ff"/>
+          <g id="evAU"><ellipse rx="8" ry="5.5" fill="#ffb347" stroke="#fff" stroke-width=".8"/><text y="3.5" text-anchor="middle" font-size="8" fill="#3a2200">澳</text></g>
+          <g id="evBJ"><circle r="3.2" fill="#ff5d5d" stroke="#fff" stroke-width=".8"/><text x="5" y="-4" font-size="8" fill="#ffd0d0">京</text></g>
+        </svg>
+        <div class="read" id="earthRead"></div>
+      </div>
+      <div class="inset">
+        <div class="cap">从地球看月球</div>
+        <svg id="moonView" viewBox="-62 -62 124 124" aria-label="从地球看到的月相">
+          <circle r="50" fill="#1d212a" stroke="#3a4152"/>
+          <path id="mvLit" fill="#e6e8ee"/>
+        </svg>
+        <div class="read" id="moonRead"></div>
+      </div>
+    </div>
+    <div id="bars">
+      <div>从地球看月亮 · 亮面 <span id="bMoonTxt" class="k"></span> ＋ 从月球看地球 · 亮面 <span id="bEarthTxt" class="c"></span> ＝ <span class="ok">100%</span></div>
+      <div class="bar"><div id="bMoon" style="background:#d9dde6;color:#111">月相</div><div id="bEarth" style="background:#2f7fd6">地相</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button id="prev" type="button" aria-label="上一步">← 上一步</button>
+  <button id="next" type="button" aria-label="下一步">下一步 →</button>
+  <button id="play" type="button">▶ 自动播放</button>
+  <div id="dots" role="tablist" aria-label="步骤"></div>
+  <span class="hint">键盘 ← → 切换步骤</span>
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const D2R = Math.PI / 180;
+  const E = { x: 560, y: 300 }, RE = 72, RO = 190;
+  const T_SHOT = 5 + 41 / 60;          // 东八区 05:41
+  const LAT_BJ = 40, LAT_AU = -25, DLON_AU = 14;   // 澳大利亚中部约 134°E
+  const OPTS = { A: 0, B: 90, C: 225, D: 45 };     // 选项中月球在俯视图里的方位角
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const pt = (deg, r, c = E) => ({ x: c.x + r * Math.cos(deg * D2R), y: c.y - r * Math.sin(deg * D2R) });
+  const mod = (a, n) => ((a % n) + n) % n;
+  const fmt = t => {
+    t = mod(t, 24);
+    let h = Math.floor(t), m = Math.round((t - h) * 60);
+    if (m === 60) { h = (h + 1) % 24; m = 0; }
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  };
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  // 每帧要挪来挪去的标注，逐个量包围盒挑位置，避免字压字
+  const overlapsAny = (node, pad = 1.5) => {
+    const a = node.getBoundingClientRect();
+    for (const t of document.querySelectorAll('#stage text')) {
+      if (t === node || !t.getClientRects().length) continue;
+      const g = t.closest('g');
+      if (g && g.style.display === 'none') continue;
+      const b = t.getBoundingClientRect();
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > pad &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > pad) return true;
+    }
+    return false;
+  };
+  const dodge = (node, spots) => {
+    let best = spots[0], bestScore = -1e9;
+    for (const sp of spots) {
+      node.setAttribute('x', sp.x);
+      node.setAttribute('y', sp.y);
+      const a = node.getBoundingClientRect();
+      let worst = 0;
+      for (const t of document.querySelectorAll('#stage text')) {
+        if (t === node || !t.getClientRects().length) continue;
+        const g = t.closest('g');
+        if (g && g.style.display === 'none') continue;
+        const b = t.getBoundingClientRect();
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox > 0 && oy > 0) worst = Math.max(worst, ox * oy);
+      }
+      if (!worst) { node.style.display = ''; return; }
+      if (-worst > bestScore) { bestScore = -worst; best = sp; }
+    }
+    node.setAttribute('x', best.x);
+    node.setAttribute('y', best.y);
+    node.style.display = bestScore > -320 ? 'none' : '';
+  };
+
+  // ---------- 静态元素 ----------
+  (function stars() {
+    const g = $('#stars');
+    let s = 7;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 140; i++) el('circle', { cx: rnd() * 900, cy: rnd() * 600, r: rnd() * 1.1 + .2, fill: '#fff', opacity: rnd() * .5 + .1 }, g);
+  })();
+  for (let i = 0; i < 5; i++) {
+    const y = 190 + i * 55;
+    el('line', { x1: 165, y1: y, x2: 440, y2: y }, $('#rays'));
+  }
+  (function arcs() {
+    const a = pt(262, RO), b = pt(278, RO);
+    $('#orbitArrow').setAttribute('d', `M${a.x},${a.y} A${RO},${RO} 0 0 0 ${b.x},${b.y}`);
+    const r = RE + 14, c = pt(25, r), d = pt(60, r);
+    $('#spinArrow').setAttribute('d', `M${c.x},${c.y} A${r},${r} 0 0 0 ${d.x},${d.y}`);
+    const l = pt(40, RE + 92);
+    $('#spinLabel').setAttribute('x', l.x); $('#spinLabel').setAttribute('y', l.y);
+  })();
+  for (const [k, phi] of Object.entries(OPTS)) {
+    const g = el('g', { 'data-opt': k }, $('#ghosts'));
+    const p = pt(phi, RO);
+    el('circle', { cx: p.x, cy: p.y, r: 16, fill: 'none', stroke: '#8fa0c0', 'stroke-dasharray': '3 3' }, g);
+    el('text', { 'font-size': 18, fill: '#8fa0c0' }, g).textContent = k;
+    g.dataset.phi = phi;
+  }
+  // 月球会停在某个选项位上，字母沿切向挪开，避免被月球压住
+  function placeGhost(g) {
+    const phi = +g.dataset.phi;
+    const q = pt(phi, RO + 34);
+    const m = pt(S.phi, RO);
+    for (let k = 0; k < 9; k++) {
+      const tx = pt(phi + k * 13, RO + 34), ty = pt(phi - k * 13, RO + 34);
+      const dx = k === 0 ? q.x : (Math.hypot(tx.x - m.x, tx.y - m.y) >= Math.hypot(ty.x - m.x, ty.y - m.y) ? tx.x : ty.x);
+      const dy = k === 0 ? q.y : (Math.hypot(tx.x - m.x, tx.y - m.y) >= Math.hypot(ty.x - m.x, ty.y - m.y) ? tx.y : ty.y);
+      if (Math.hypot(dx - m.x, dy - m.y) > 40) {
+        const t = g.querySelector('text');
+        t.setAttribute('x', dx); t.setAttribute('y', dy + 6);
+        return;
+      }
+    }
+  }
+
+  // ---------- 相位绘制 ----------
+  // frac：可见圆面上亮的比例；litRight：亮面在右侧
+  function phasePath(r, frac, litRight) {
+    const k = r * Math.abs(1 - 2 * frac);
+    const crescent = frac < .5;
+    const ls = litRight ? 1 : 0;
+    const ts = litRight ? (crescent ? 0 : 1) : (crescent ? 1 : 0);
+    return `M0,${-r} A${r},${r} 0 0 ${ls} 0,${r} A${k},${r} 0 0 ${ts} 0,${-r} Z`;
+  }
+  // 俯视图坐标系：x 向右、y 向上、z 指向北极（屏幕外）。太阳方向 s = (-1,0,0)
+  function earthFromMoon(phi) {
+    const c = Math.cos(phi * D2R), s = Math.sin(phi * D2R);
+    const right = [-s, c, 0];                 // 视线 f = -m̂，right = f × z
+    const frac = (1 - c) / 2;                 // 日地月夹角 θ 的 (1+cosθ)/2，cosθ = -cosφ
+    return { frac, litRight: -right[0] > 0, right, obs: [c, s, 0] };
+  }
+  function moonFromEarth(phi) {
+    const c = Math.cos(phi * D2R), s = Math.sin(phi * D2R);
+    return { frac: (1 + c) / 2, litRight: -s > 0 };
+  }
+  function earthName(f) {
+    if (f < .03) return '新地 · 几乎全暗';
+    if (f < .45) return '“蛾眉地” · 弯弯一牙';
+    if (f <= .55) return '半个地球亮';
+    if (f < .97) return '“凸地” · 大半亮';
+    return '满地 · 几乎全亮';
+  }
+  function moonName(phi) {
+    const a = mod(phi - 180, 360);
+    if (a < 8 || a > 352) return '新月';
+    if (a < 80) return '蛾眉月';
+    if (a <= 100) return '上弦月';
+    if (a < 172) return '盈凸月';
+    if (a <= 188) return '满月';
+    if (a < 260) return '亏凸月';
+    if (a <= 280) return '下弦月';
+    return '残月';
+  }
+  function placeMarker(g, latDeg, lonDeg, view) {
+    const cl = Math.cos(latDeg * D2R);
+    const u = [cl * Math.cos(lonDeg * D2R), cl * Math.sin(lonDeg * D2R), Math.sin(latDeg * D2R)];
+    const vis = u[0] * view.obs[0] + u[1] * view.obs[1] > 0;
+    const lit = -u[0] > 0;
+    const x = 50 * (u[0] * view.right[0] + u[1] * view.right[1]);
+    const y = -50 * u[2];
+    g.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)})`);
+    g.style.display = vis ? '' : 'none';
+    g.style.opacity = lit ? 1 : .35;
+    return { vis, lit };
+  }
+
+  // ---------- 状态 ----------
+  const S = { T: T_SHOT, phi: 45, psi: 30, psiS: 0 };
+  let show = {};
+
+  function renderTop() {
+    const thBJ = S.T * 15, thAU = thBJ + DLON_AU;
+    const mg = $('#meridians');
+    mg.innerHTML = '';
+    for (let k = 0; k < 24; k++) {
+      const p = pt(thBJ + k * 15, RE);
+      el('line', { x1: E.x, y1: E.y, x2: p.x, y2: p.y }, mg);
+    }
+    const b = pt(thBJ, RE * Math.cos(LAT_BJ * D2R)), a = pt(thAU, RE * Math.cos(LAT_AU * D2R));
+    $('#bj').setAttribute('transform', `translate(${b.x},${b.y})`);
+    $('#au').setAttribute('transform', `translate(${a.x},${a.y})`);
+    $('#au').style.display = show.au === false ? 'none' : '';
+
+    const m = pt(S.phi, RO);
+    $('#moon').setAttribute('transform', `translate(${m.x},${m.y})`);
+
+    const vis = !!show.vis;
+    for (const id of ['#visArc', '#visLine', '#sight', '#visLabel']) $(id).style.display = vis ? '' : 'none';
+    if (vis) {
+      const r = RE + 5, p1 = pt(S.phi - 90, r), p2 = pt(S.phi + 90, r);
+      $('#visArc').setAttribute('d', `M${p1.x},${p1.y} A${r},${r} 0 0 0 ${p2.x},${p2.y}`);
+      const l1 = pt(S.phi - 90, RE + 22), l2 = pt(S.phi + 90, RE + 22);
+      Object.entries({ x1: l1.x, y1: l1.y, x2: l2.x, y2: l2.y }).forEach(([k, v]) => $('#visLine').setAttribute(k, v));
+      const s1 = pt(S.phi, RO - 28), s2 = pt(S.phi, RE + 12);
+      Object.entries({ x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y }).forEach(([k, v]) => $('#sight').setAttribute(k, v));
+      // 标注挑一个不压字的落点：沿地球外圈几个候选位置试一遍
+      const mid = mod(S.phi + 180, 360);
+      const lbl = $('#visLabel');
+      lbl.textContent = '月球看到的半个地球';
+      lbl.style.display = '';
+      dodge(lbl, [0, 24, -24, 48, -48].map(d => {
+        const a = mod(mid + d, 360), r = RE + 40;
+        return { x: pt(a, r).x + (Math.cos(a * D2R) >= 0 ? 7 : -7), y: pt(a, r).y + 4 };
+      }));
+    }
+    for (const g of $('#ghosts').children) {
+      const k = g.dataset.opt;
+      g.style.display = show.ghosts ? '' : 'none';
+      if (show.ghosts) placeGhost(g);
+      g.querySelector('text').setAttribute('fill', k === show.current ? '#38e1d8' : '#8fa0c0');
+    }
+    $('#clock').style.display = show.clock === false ? 'none' : '';
+    $('#clockBJ').textContent = `东八区（北京） ${fmt(S.T)}`;
+    $('#clockW5').textContent = `西五区 ${fmt(S.T - 13)}`;
+  }
+
+  function renderInsets() {
+    const ev = earthFromMoon(S.phi);
+    $('#evLit').setAttribute('d', phasePath(50, ev.frac, ev.litRight));
+    const au = placeMarker($('#evAU'), LAT_AU, S.T * 15 + DLON_AU, ev);
+    placeMarker($('#evBJ'), LAT_BJ, S.T * 15, ev);
+    $('#earthRead').innerHTML = `亮面 <span class="c">${Math.round(ev.frac * 100)}%</span> · ${earthName(ev.frac)}<br>澳大利亚：${au.vis ? (au.lit ? '<span class="ok">可见、在亮面</span>' : '可见但在暗面') : '<span class="bad">在背面，看不到</span>'}`;
+    const mv = moonFromEarth(S.phi);
+    $('#mvLit').setAttribute('d', phasePath(50, mv.frac, mv.litRight));
+    $('#moonRead').innerHTML = `${moonName(S.phi)}<br>亮面 <span class="k">${Math.round(mv.frac * 100)}%</span>`;
+    const pm = Math.round(mv.frac * 100), pe = 100 - pm;
+    $('#bMoon').style.width = pm + '%'; $('#bEarth').style.width = pe + '%';
+    $('#bMoon').textContent = pm > 12 ? `月相 ${pm}%` : '';
+    $('#bEarth').textContent = pe > 12 ? `地相 ${pe}%` : '';
+    $('#bMoonTxt').textContent = pm + '%'; $('#bEarthTxt').textContent = pe + '%';
+  }
+
+  // ---------- 时区换算场景 ----------
+  const TZ = { x0: 60, w: 780 / 25, y: 380 };
+  const tzX = z => TZ.x0 + (z + 12.5) * TZ.w;
+  const localT = z => 16 + 41 / 60 + (z + 5);
+  (function buildTZ() {
+    const g = $('#tzCells');
+    for (let z = -12; z <= 12; z++) {
+      const t = mod(localT(z), 24), day = t >= 6 && t < 18;
+      el('rect', { x: tzX(z) - TZ.w / 2 + 1, y: TZ.y, width: TZ.w - 2, height: 44, rx: 4, fill: day ? '#f2c14e' : '#1b2a4a', opacity: day ? .85 : 1 }, g);
+      const lab = el('text', { x: tzX(z), y: TZ.y + 27, 'text-anchor': 'middle', 'font-size': 11, fill: day ? '#3a2600' : '#8fa0c0' }, g);
+      lab.textContent = (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z);
+    }
+    const n = $('#tzNotes');
+    const mk = (z, top, sub, color, dy = 0) => {
+      el('line', { x1: tzX(z), y1: TZ.y + 48, x2: tzX(z), y2: TZ.y + 66 + dy, stroke: color }, n);
+      const a = el('text', { x: tzX(z), y: TZ.y + 84 + dy, 'text-anchor': 'middle', 'font-size': 13, fill: color }, n); a.textContent = top;
+      const b = el('text', { x: tzX(z), y: TZ.y + 102 + dy, 'text-anchor': 'middle', 'font-size': 13, fill: '#cfd8ea', 'font-family': 'Menlo,monospace' }, n); b.textContent = sub;
+    };
+    mk(-5, '西五区 美国东部', '16:41', '#8fa0c0');
+    mk(8, '东八区 北京', '05:41', '#ff8a8a');
+    mk(10, '东十区 澳大利亚东部', '07:41', '#ffb347', 50);
+    const dawnZ = 30 - (16 + 41 / 60) - 5;       // 当地 6:00 的位置
+    const duskZ = 18 - (16 + 41 / 60) - 5;
+    const line = (z, txt) => {
+      el('line', { x1: tzX(z), y1: TZ.y - 26, x2: tzX(z), y2: TZ.y + 44, stroke: '#ffe08a', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, n);
+      const t = el('text', { x: tzX(z), y: TZ.y - 32, 'text-anchor': 'middle', 'font-size': 13, fill: '#ffe08a' }, n); t.textContent = txt;
+    };
+    line(dawnZ, '晨线（6:00）');
+    line(duskZ, '昏线（18:00）');
+    const lg = el('text', { x: 450, y: 540, 'text-anchor': 'middle', 'font-size': 12, fill: '#8fa0c0' }, n);
+    lg.textContent = '同一时刻各时区的白昼（黄）与黑夜（蓝）：东八区刚好在“夜 → 昼”的交界处';
+    n.dataset.ready = '1';
+  })();
+  let tzP = 0;
+  function renderTZ() {
+    const p = ease(Math.min(1, tzP));
+    const z = -5 + 13 * p;
+    $('#tzMarker').setAttribute('transform', `translate(${tzX(z)},${TZ.y - 4})`);
+    $('#tzClock').textContent = fmt(localT(z));
+    $('#tzZone').textContent = p < 1 ? `向东经过 ${Math.round(13 * p)} 个时区` : '东八区（北京）· 次日';
+    $('#tzDelta').textContent = p < 1 ? `+${(13 * p).toFixed(0)} 小时` : '16:41 + 13 小时 = 次日 05:41 ≈ 6:00（清晨）';
+    $('#tzNotes').style.opacity = Math.max(0, (tzP - .7) / .3);
+  }
+
+  // ---------- 潮汐锁定场景 ----------
+  const TE = { x: 450, y: 300 };
+  let tdBlocked = null, tdEventT = 0;
+  function renderTidal(dt) {
+    const m = pt(S.psi, 200, TE);
+    $('#tdMoon').setAttribute('transform', `translate(${m.x},${m.y})`);
+    const toE = Math.atan2(-(TE.y - m.y), TE.x - m.x);     // 数学角
+    const fx = Math.cos(toE), fy = -Math.sin(toE);
+    const px = -fy, py = fx;
+    $('#tdFlag').setAttribute('d', `M${fx * 26},${fy * 26} L${fx * 14 + px * 7},${fy * 14 + py * 7} L${fx * 14 - px * 7},${fy * 14 - py * 7} Z`);
+    const sc = pt(S.psiS, 56, m);
+    $('#tdSc').setAttribute('transform', `translate(${sc.x},${sc.y})`);
+    // 视线（飞船 → 地球中心）是否穿过月球
+    const dx = TE.x - sc.x, dy = TE.y - sc.y, L2 = dx * dx + dy * dy;
+    const t = Math.max(0, Math.min(1, ((m.x - sc.x) * dx + (m.y - sc.y) * dy) / L2));
+    const cx = sc.x + t * dx - m.x, cy = sc.y + t * dy - m.y;
+    const blocked = cx * cx + cy * cy < 26 * 26;
+    const s = $('#tdSight');
+    Object.entries({ x1: sc.x, y1: sc.y, x2: TE.x, y2: TE.y }).forEach(([k, v]) => s.setAttribute(k, v));
+    s.setAttribute('stroke', blocked ? '#f87171' : '#4ade80');
+    s.setAttribute('stroke-dasharray', blocked ? '5 5' : '');
+    s.setAttribute('stroke-opacity', blocked ? .7 : .55);
+    if (tdBlocked !== null && blocked !== tdBlocked) {
+      $('#tdEvent').textContent = blocked ? '地落' : '地出';
+      tdEventT = 1.6;
+    }
+    tdBlocked = blocked;
+    tdEventT = Math.max(0, tdEventT - dt);
+    const ev = $('#tdEvent');
+    ev.setAttribute('x', sc.x + (sc.x > TE.x ? 14 : -14));
+    ev.setAttribute('y', sc.y + (sc.y < TE.y ? -20 : 24));
+    ev.setAttribute('text-anchor', sc.x > TE.x ? 'start' : 'end');
+    ev.style.opacity = Math.min(1, tdEventT);
+  }
+
+  // ---------- 步骤 ----------
+  const thumb = k => `<img class="optThumb" src="assets/opt-${k.toLowerCase()}.jpg" alt="选项 ${k} 原图">`;
+  const steps = [
+    { tag: '题目', title: '题目回顾', mode: 'images', html: `
+      <p>2026 年 4 月某日美国东部时间（西五区）<span class="k">16:41</span>，宇航员在绕月飞行中拍到“地落”：蓝色的弯月状地球逐渐隐没在月球背后。照片里还能看到<span class="k">澳大利亚上空的云层</span>。</p>
+      <p>第 24 题问：拍摄时日、地、月三者的位置最可能是哪一幅？</p>
+      <p>推导分三步：</p>
+      <ul><li>把时间换算到东八区，找出晨昏线在哪；</li>
+      <li>判断从月球能看到地球的哪一半；</li>
+      <li>把“看到的地球形状”（地相）和照片对比，逐项排除。</li></ul>` },
+    { tag: '第 1 步', title: '换算拍摄时刻', mode: 'tz', html: `
+      <p>东八区比西五区早 8 − (−5) = <span class="k">13 小时</span>：</p>
+      <div class="formula">16:41 + 13 h = 次日 05:41 ≈ 6:00</div>
+      <p>同一时刻，澳大利亚东部约 07:41，已经是早晨，被太阳照亮，所以照片里能看见它上空的云。</p>
+      <p>色带显示这一瞬间全球的昼夜：<span class="k">东八区恰好处在由夜转昼的边缘</span>，也就是晨线附近。老师的批注“东八区 ≈ 6:00，晨”说的就是这个。</p>` },
+    { tag: '第 2 步', title: '在俯视图上找到晨线', mode: 'top', anim: 'spin', show: { au: true }, html: `
+      <p>选项图是从北极上空俯视，轨道箭头表明地球和月球都<span class="k">逆时针</span>运动，地球自转也是逆时针。</p>
+      <ul><li>太阳在左，地球左半边是白昼；正对太阳是 12 时，背对太阳是 0 时。</li>
+      <li>逆时针自转时，上方的点正从黑夜转入白昼，所以<span class="k">上方是晨线（6 时）</span>，下方是昏线（18 时）。</li></ul>
+      <p>动画把地球转到拍摄时刻：东八区（北京，约 05:41）停在上方晨线处，澳大利亚稍向左，刚进入白昼。</p>` },
+    { tag: '第 3 步', title: '月球上能看到地球的哪一面', mode: 'top', anim: 'orbit', show: { vis: true, insets: true, slider: true }, html: `
+      <p>月地距离约 38 万千米，大约 60 个地球半径。从月球看去，看到的几乎正好是<span class="c">朝向月球的那半个地球</span>（青色弧）。</p>
+      <p>这半个地球里被太阳照亮的部分，就是宇航员看到的“地相”。月球转到不同位置，地相也像月相一样有盈亏。</p>
+      <p>可以拖动滑块，观察右侧“从月球看地球”的变化，以及澳大利亚何时转到看不见的一面。</p>` },
+    { tag: '检验 A', title: '选项 A：月球在背日一侧', mode: 'top', phi: OPTS.A, show: { vis: true, insets: true, ghosts: true, current: 'A' }, html: thumb('A') + `
+      <p>月球位于地球背向太阳的一侧，在地球上看是<span class="k">满月</span>。</p>
+      <ul><li>月球正对的是地球的夜半球，看到的地球几乎<span class="bad">全暗</span>；</li>
+      <li>澳大利亚已进入白天，却不在可见半球内，看不到它的云层；</li>
+      <li>日、地、月几乎成一直线，地球挡在中间，还可能发生月食。</li></ul>
+      <span class="verdict bad">✗ 与“弯月状、能看到澳大利亚云层”的照片不符</span>` },
+    { tag: '检验 B', title: '选项 B：月球在地球正上方', mode: 'top', phi: OPTS.B, show: { vis: true, insets: true, ghosts: true, current: 'B' }, html: thumb('B') + `
+      <p>月球在晨线正上方，在地球上看是<span class="k">下弦月</span>。</p>
+      <ul><li>可见半球被晨线一分为二，看到的地球<span class="bad">一半亮、一半暗</span>，明暗界线是一条直线，北京正好压在这条线上；</li>
+      <li>照片里地球亮的部分明显不到一半，明暗界线是弯的。</li></ul>
+      <span class="verdict bad">✗ 形状不符</span>` },
+    { tag: '检验 C', title: '选项 C：月球在地球左下方', mode: 'top', phi: OPTS.C, show: { vis: true, insets: true, ghosts: true, current: 'C' }, html: thumb('C') + `
+      <p>月球偏向太阳一侧，新月刚过，在地球上看是<span class="k">蛾眉月</span>。</p>
+      <ul><li>可见半球以午后和傍晚为主，看到的地球<span class="bad">大半是亮的</span>（“凸地”），老师在 C 旁画的就是这个；</li>
+      <li>澳大利亚在上方晨线附近，已转到月球看不到的一面。</li></ul>
+      <span class="verdict bad">✗ 形状和可见区域都不符</span>` },
+    { tag: '检验 D', title: '选项 D：月球在地球右上方', mode: 'top', phi: OPTS.D, show: { vis: true, insets: true, ghosts: true, current: 'D' }, html: thumb('D') + `
+      <p>月球在背日一侧、偏向晨线方向，满月后三四天，在地球上看是<span class="k">亏凸月</span>。</p>
+      <ul><li>可见半球以凌晨为主，大部分处在黑夜，只有晨线以东刚迎来早晨的一窄条是亮的，看到的地球是<span class="ok">弯弯的“蛾眉地”</span>；</li>
+      <li>亮的那一条里正好有澳大利亚，晨线从东八区附近经过。</li></ul>
+      <span class="verdict ok">✓ 与照片一致，第 24 题选 D</span>` },
+    { tag: '原理', title: '月相与地相互补', mode: 'top', anim: 'orbit', show: { vis: true, insets: true, slider: true, bars: true }, html: `
+      <p>太阳同时照亮地球和月球朝向它的那一半。从地球看月球、从月球看地球，视线方向正好相反，所以一方看到的亮面多，另一方看到的就少。</p>
+      <p>记日—地—月夹角为 θ（月球与太阳在天空中的角距离）：</p>
+      <div class="formula">月相亮面 = (1 − cos θ) / 2　　地相亮面 = (1 + cos θ) / 2<br>两者之和 = 1</div>
+      <p>新月时，月球上看到的是“满地”；满月时，看到的是“新地”。</p>
+      <p>所以照片里的“蛾眉地”意味着地球上当时看到的是<span class="k">凸月</span>。四个选项中 A 是满月、B 是下弦月、C 是蛾眉月，只有 D 是凸月。</p>` },
+    { tag: '验证', title: '用真实天文数据核对', mode: 'top', phi: 55, T: 6 + 41 / 60, show: { vis: true, insets: true }, html: `
+      <p>这张照片来自 NASA 阿尔忒弥斯 2 号（Artemis II）绕月飞行。2026 年 4 月 2 日前后满月，按平均朔望月推算，拍照时是满月后约 4.5 天，月球在轨道上已转过满月位置约 55°，和选项 D 的位置非常接近。</p>
+      <ul><li>地球上看：亏凸月，亮面约八成；</li>
+      <li>月球上看：地球只亮约两成，正是照片里的弯月形。</li></ul>
+      <p class="hint">注：NASA 记录的拍摄时刻是美东夏令时 18:41（UTC−4），即北京时间 4 月 7 日 06:41，同样在清晨，结论不变。题目按西五区 16:41 处理。</p>` },
+    { tag: '延伸', title: '第 25 题：同一张照片的其他判断', mode: 'tidal', html: `
+      <ul>
+      <li><span class="bad">A ✗</span> 拍摄时月相是亏凸月，不是蛾眉月（蛾眉月对应选项 C 的位置）。</li>
+      <li><span class="bad">B ✗</span> 月球被<span class="k">潮汐锁定</span>，自转周期等于公转周期，同一面始终朝向地球。站在月面上，地球几乎固定在天空某处，不会落下。照片中的“地落”是飞船绕月飞行、绕到月背时产生的。</li>
+      <li><span class="ok">C ✓</span> 拍摄时东八区约 6:00，从 D 位置看到的明暗分界线正是晨线。</li>
+      <li><span class="bad">D ✗</span> 地出、地落由飞船的轨道运动决定，绕月一圈只需几个小时，和“半个月后”无关；在月面上则永远看不到。</li>
+      </ul>
+      <span class="verdict ok">第 25 题选 C</span>` },
+    { tag: '总结', title: '推导链回顾', mode: 'top', phi: OPTS.D, show: { vis: true, insets: true, ghosts: true, current: 'D' }, html: `
+      <ul>
+      <li><span class="k">时间</span>：西五区 16:41，东八区约 6:00，东八区在晨线上，澳大利亚刚进入白天。</li>
+      <li><span class="k">视角</span>：从月球看到的是朝向月球的半个地球。</li>
+      <li><span class="k">形状</span>：照片中的地球是一弯“蛾眉地”，由互补关系可知地球上看到的是凸月，月球应在背日一侧、偏向晨线。</li>
+      <li><span class="k">排除</span>：A 全暗，B 半亮，C 大半亮且看不到澳大利亚，选 <span class="ok">D</span>。</li>
+      <li><span class="k">第 25 题</span>：凸月、潮汐锁定、晨线三个知识点，选 <span class="ok">C</span>。</li>
+      </ul>` },
+  ];
+
+  // ---------- 控制 ----------
+  let cur = 0, tween = null, orbitOn = true, dragging = false, autoplay = null, prevTs = 0;
+
+  const dots = $('#dots');
+  steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s.tag; b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => go(i));
+    dots.appendChild(b);
+  });
+
+  function shortest(from, to) {
+    let d = mod(to - from, 360);
+    if (d > 180) d -= 360;
+    return from + d;
+  }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    const st = steps[cur];
+    show = st.show || {};
+    $('#stepTag').textContent = `${st.tag} · ${cur + 1}/${steps.length}`;
+    $('#stepTitle').textContent = st.title;
+    $('#stepBody').innerHTML = st.html;
+    [...dots.children].forEach((b, j) => j === cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+
+    $('#topView').style.display = st.mode === 'top' ? '' : 'none';
+    $('#tzView').style.display = st.mode === 'tz' ? '' : 'none';
+    $('#tidalView').style.display = st.mode === 'tidal' ? '' : 'none';
+    $('#imgView').style.display = st.mode === 'images' ? 'flex' : 'none';
+    $('#insets').style.display = show.insets ? 'grid' : 'none';
+    $('#bars').style.display = show.bars ? 'flex' : 'none';
+    $('#sliderBox').style.display = show.slider ? 'flex' : 'none';
+
+    orbitOn = true; $('#orbitToggle').textContent = '暂停转动';
+    tween = null;
+    if (st.mode === 'tz') tzP = reduceMotion ? 1 : 0;
+    if (st.mode === 'top') {
+      if (st.anim === 'spin') {
+        tween = { t: 0, dur: 4.5, from: { T: 12, phi: S.phi }, to: { T: 24 + T_SHOT, phi: S.phi } };
+      } else if (st.anim !== 'orbit') {
+        const to = { T: st.T ?? T_SHOT, phi: shortest(S.phi, st.phi) };
+        tween = { t: 0, dur: 1.4, from: { T: S.T, phi: S.phi }, to };
+      } else {
+        S.T = T_SHOT;
+      }
+      if (reduceMotion && tween) { Object.assign(S, tween.to); tween = null; }
+    }
+  }
+
+  function loop(ts) {
+    const dt = Math.min(.05, (ts - (prevTs || ts)) / 1000);
+    prevTs = ts;
+    const st = steps[cur];
+    if (st.mode === 'top') {
+      if (tween) {
+        tween.t += dt;
+        const p = ease(Math.min(1, tween.t / tween.dur));
+        S.T = tween.from.T + (tween.to.T - tween.from.T) * p;
+        S.phi = tween.from.phi + (tween.to.phi - tween.from.phi) * p;
+        if (tween.t >= tween.dur) { tween = null; S.T = mod(S.T, 24); }
+      } else if (st.anim === 'orbit' && orbitOn && !dragging) {
+        S.phi = mod(S.phi + dt * (reduceMotion ? 6 : 20), 360);
+      }
+      S.phi = mod(S.phi, 360);
+      if (!dragging) $('#phiSlider').value = Math.round(S.phi);
+      renderTop();
+      if (show.insets) renderInsets();
+    } else if (st.mode === 'tz') {
+      tzP = Math.min(1.3, tzP + dt / 3.2);
+      renderTZ();
+    } else if (st.mode === 'tidal') {
+      const k = reduceMotion ? .3 : 1;
+      S.psi = mod(S.psi + dt * 7 * k, 360);
+      S.psiS = mod(S.psiS - dt * 75 * k, 360);
+      renderTidal(dt);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  const slider = $('#phiSlider');
+  slider.addEventListener('input', () => { dragging = true; tween = null; S.phi = +slider.value; orbitOn = false; $('#orbitToggle').textContent = '继续转动'; });
+  slider.addEventListener('change', () => { dragging = false; });
+  $('#orbitToggle').addEventListener('click', () => {
+    orbitOn = !orbitOn;
+    $('#orbitToggle').textContent = orbitOn ? '暂停转动' : '继续转动';
+  });
+  $('#prev').addEventListener('click', () => go(cur - 1));
+  $('#next').addEventListener('click', () => go(cur + 1));
+  $('#play').addEventListener('click', () => {
+    if (autoplay) { clearInterval(autoplay); autoplay = null; $('#play').textContent = '▶ 自动播放'; return; }
+    $('#play').textContent = '⏸ 停止播放';
+    autoplay = setInterval(() => {
+      if (cur >= steps.length - 1) { clearInterval(autoplay); autoplay = null; $('#play').textContent = '▶ 自动播放'; return; }
+      go(cur + 1);
+    }, 12000);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  go(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
