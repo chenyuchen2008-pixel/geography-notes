@@ -3,42 +3,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>地理手记 · 浙江高考地理选考</title>
+<link rel="icon" href="orbs/logo.svg" type="image/svg+xml">
 <style>
+@font-face{font-family:"Notes Song";src:url(orbs/title.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 39%,#fff 32%,#f5f6f8);color:#202226;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+body{margin:0;min-height:100vh;min-height:100svh;--song:"Notes Song","Noto Serif SC","Songti SC","STSong",SimSun,serif;background:#fff;color:#14181f;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;grid-template-rows:auto 1fr auto}
 button,a{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
 button{background:none;border:0;padding:0}
 header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 5vw;height:100px}
 h1,header button{display:flex;align-items:center;gap:11px}
-h1{font-size:19px;font-weight:600;letter-spacing:1px}
+h1{font:700 21px var(--song);letter-spacing:.04em}
 header button{font-size:14px;gap:7px;color:#565960;padding:10px 0}
-main{display:grid;grid-template-columns:repeat(5,1fr);width:min(90vw,1220px);margin:auto;gap:40px 0;padding:36px 0}
-.topic{display:grid;justify-items:center;font-size:clamp(17px,1.45vw,22px);font-weight:500;letter-spacing:.05em;border-radius:24px}
-small{font:12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.05em;color:#797e86;margin-top:8px}
-.orb{width:min(13.2vw,182px);aspect-ratio:1;position:relative;display:block;margin-bottom:35px;isolation:isolate}
+main{display:grid;grid-template-columns:repeat(5,1fr);width:min(92vw,1340px);margin:auto;gap:40px 0;padding:8px 0 36px}
+.topic{display:grid;justify-items:center;font:700 clamp(19px,1.7vw,25px) var(--song);letter-spacing:.03em;border-radius:24px}
+.topic:focus-visible{outline:2px solid #14181f;outline-offset:10px}
+small{font:13px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.01em;color:#656b75;margin-top:9px}
+.orb{width:min(15.4vw,220px);aspect-ratio:1;position:relative;display:block;margin-bottom:35px;isolation:isolate}
 
-.sun{--tone:255 162 18;--pos:3.45% 2.8%}
-.plates{--tone:184 89 35;--pos:96.2% 2.8%}
-.ocean{--tone:2 164 226;--pos:3.45% 95.5%}
-.front{--tone:108 134 242;--pos:96.3% 95.5%}
+.sun{--tone:178 80 4;--art:url(orbs/sun.svg)}
+.plates{--tone:150 48 24;--art:url(orbs/plates.svg)}
+.ocean{--tone:11 114 133;--art:url(orbs/ocean.svg)}
+.front{--tone:44 95 189;--art:url(orbs/front.svg)}
+.earthset{--tone:32 40 78;--art:url(orbs/earthset.svg)}
 .orb:before,.orb:after,.glass,.glass:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 .orb:before,.orb:after{transition:transform .5s,opacity .5s;z-index:-1}
 .orb:before{inset:92% 10% -6%;background:radial-gradient(ellipse,rgb(var(--tone)/.55),transparent 70%);filter:blur(6px)}
 .orb:after{inset:98% 28% -1%;background:rgb(var(--tone)/.42);box-shadow:0 1px 5px #12172855;filter:blur(4px)}
-.glass{inset:0;background:url(orbs.png) var(--pos)/217.7% 217.7%;box-shadow:inset -5px -9px 18px #2c254218,inset 2px 3px 7px #ffffff55,0 8px 28px rgb(var(--tone)/.09);transition:transform .55s cubic-bezier(.22,.85,.25,1)}
-.glass:after{inset:0;background:radial-gradient(ellipse 38% 35% at var(--x,30%) var(--y,22%),#ffffff85,transparent),radial-gradient(circle at 46% 42%,transparent 55%,#ffffff44 68%,transparent 70%);opacity:.15;transition:opacity .4s}
-.orb b{position:absolute;bottom:18%;left:50%;display:flex;align-items:center;white-space:nowrap;transform:translate(-50%,10px);opacity:0;border-radius:32px;padding:10px 16px;background:#ffffff70;border:1px solid #ffffffa6;box-shadow:0 4px 16px #1024401c,inset 0 1px 3px #ffffff90;-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);font-size:14px;font-weight:500;transition:.32s}
+.glass{inset:0;background:var(--art) center/100% 100%;box-shadow:0 14px 34px rgb(var(--tone)/.16);transition:transform .55s cubic-bezier(.22,.85,.25,1)}
+.glass:after{inset:0;background:radial-gradient(ellipse 38% 35% at var(--x,30%) var(--y,22%),#ffffff70,transparent);opacity:0;transition:opacity .4s}
+.orb b{position:absolute;bottom:18%;left:50%;display:flex;align-items:center;white-space:nowrap;transform:translate(-50%,10px);opacity:0;border-radius:32px;padding:10px 16px;background:#fff;box-shadow:0 4px 16px #10244033;font:500 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:0;transition:.32s}
 @media(hover:hover){
 .topic:not(.selected):hover .glass{transform:translateY(-12px) scale(1.06)}
-.topic:hover .glass:after{opacity:.85}
+.topic:hover .glass:after{opacity:.8}
 .topic:hover .orb:before,.topic:hover .orb:after{transform:scale(.76);opacity:.5}
 .topic:hover b{opacity:1;transform:translate(-50%,0)}
 }
 .topic:focus-visible b{opacity:1;transform:translate(-50%,0)}
 .selected .orb{visibility:hidden}
 .topic:active .glass{transform:scale(.97)}
-footer{color:#83878d;font-size:11px;letter-spacing:1.6px;justify-content:center;gap:18px}
-footer:before,footer:after{content:"";width:44px;height:1px;background:#d5d7da}
+footer{color:#656b75;font-size:13px;justify-content:center}
 
 dialog{position:fixed;inset:0;border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:inherit;overflow:hidden}
 dialog[open]{display:grid;place-items:center}
@@ -56,9 +59,9 @@ dialog::backdrop{background:transparent}
 dialog .orb{margin:0 auto 26px;width:min(132px,22vh)}
 .flight{position:fixed;pointer-events:none;aspect-ratio:1}
 #close{position:absolute;right:17px;top:17px;background:#192d4010;border-radius:50%;width:34px;height:34px;font-size:22px;color:#656971}
-h2{font-size:24px;margin:0;letter-spacing:.02em}
+h2{font:700 24px var(--song);margin:0;letter-spacing:.02em}
 p{font-size:15px;line-height:1.85;color:#54585e;text-align:left;margin:18px 0 0}
-#enter{display:inline-block;background:#222428;color:white;padding:13px 26px;border-radius:28px;margin-top:26px;font-size:15px;transition:.25s}
+#enter{display:inline-block;background:rgb(var(--tone,20 24 31));color:white;padding:13px 26px;border-radius:28px;margin-top:26px;font-size:15px;transition:.25s}
 #enter:hover{transform:translateY(-2px);box-shadow:0 6px 14px #18263424}
 body{transition:opacity .25s}
 
@@ -94,24 +97,22 @@ main{grid-template-columns:repeat(2,1fr);gap:48px 0;padding:22px 0;width:94vw}
  .preview + .panel .orb{width:84px;margin-bottom:18px}
  .preview + .panel h2{font-size:21px}
 }
-.earthset{--tone:21 129 202}
-.earthset .glass{background:url(earth.png) center/106% 106%}
-.exam{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:20px;font-size:clamp(20px,1.9vw,28px);font-weight:500;letter-spacing:.1em;margin:0 0 1.6vw}
-.exam:before,.exam:after{content:"";height:1px;width:clamp(32px,5vw,76px);background:#cdd1d6}
+.exam{grid-column:1/-1;text-align:center;font-size:clamp(30px,3.5vw,50px);line-height:1.15;letter-spacing:.03em;margin:0 0 clamp(22px,3.4vw,52px)}
+.exam span{display:block;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:0;color:#565c66;margin-top:14px;padding:0 20px;text-wrap:balance}
 @media(max-width:740px){
- main{gap:30px 0;padding:10px 0}
+ main{gap:24px 0;padding:10px 0}
  .topic:last-child{grid-column:1/-1;justify-self:center}
- .topic .orb{width:min(27vw,136px);margin-bottom:14px}
- .exam{gap:12px;font-size:18px}
+ .topic .orb{width:min(32vw,170px);margin-bottom:14px}
+ .exam{margin-bottom:4px}.exam span{font-size:15px;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){*,:before,:after{transition:none!important}}
 </style>
 <header>
-<h1><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45"><g transform="rotate(28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="7" ry="14"/><path d="M2 16h28M4 9Q16 13 28 9M4 23Q16 19 28 23"/></g></svg>地理手记</h1>
+<h1><img src="orbs/logo.svg" width="32" height="32" alt="">地理手记</h1>
 <button id="about"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5M10 5.5v1.8"/></svg>关于本站</button>
 </header>
-<main aria-label="地理专题"><h2 class="exam">浙江高考 · 地理选考</h2></main>
-<footer>GEOGRAPHY NOTES</footer>
+<main aria-label="地理专题"><h2 class="exam">浙江高考 · 地理选考<span>把黑板上的地理，变成可以转动、暂停和反复观察的模型</span></h2></main>
+<footer>Geography Notes</footer>
 <dialog aria-labelledby="title">
 <div class="veil"></div>
 <section class="panel">
@@ -151,6 +152,7 @@ function show([id,,,title,desc],button){
  origin=button
  const start=origin?.querySelector('.glass').getBoundingClientRect()
  art.className=id?'orb '+id:''
+ panel.style.setProperty('--tone',id?getComputedStyle(art).getPropertyValue('--tone'):'20 24 31')
  art.innerHTML=id?'<span class="glass"></span>':''
  $('#title').textContent=title
  $('p').textContent=desc

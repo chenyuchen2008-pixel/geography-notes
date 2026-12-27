@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>世界洋流速记</title>
+<link rel="icon" href="../orbs/ocean.svg" type="image/svg+xml">
 <meta name="claude:search" content="面向高中地理的世界主要洋流速记工具：可缩放的洋流分布图，红色为暖流、蓝色为寒流，点击箭头在侧边数据面板查看流向、成因与影响。按四条分布规律或按成因筛选，可隐藏名称自测，并有看图选名称、选成因的测验。下方附理想模式图、口诀、三类成因图解和渔场、沙漠等影响总结，支持浅色/深色主题与手机竖屏。">
 <script>window.__hostTheme=document.documentElement.getAttribute("data-theme");try{var t=JSON.parse(localStorage.getItem("ocean-prefs")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -322,15 +323,9 @@ ul.dots strong { font-weight: 700; }
 <body>
 <div class="app" id="app">
   <header class="top">
-    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
-      <path d="M7 17 Q20 5 33 15" fill="none" stroke="var(--warm)" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M33 15l-4.6-.6 2.4-3.4z" fill="var(--warm)"/>
-      <path d="M33 25 Q20 36 7 24" fill="none" stroke="var(--cold)" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M7 24l4.6.4-2.2 3.6z" fill="var(--cold)"/>
-    </svg>
+    <img class="mark" src="../orbs/ocean.svg" alt="">
     <div class="brand">
-      <h1><a href="../index.html" aria-label="返回主页" title="返回主页" style="color:inherit;text-decoration:none;display:inline-block;padding-right:.5em">‹</a>世界洋流速记</h1>
+      <h1><a href="../index.html" aria-label="返回主页" title="返回主页" style="color:inherit;text-decoration:none;display:inline-block;padding-right:.5em"><svg viewBox="0 0 10 18" aria-hidden="true" style="width:.5em;height:.82em;vertical-align:-.06em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M8.5 1.5 1.5 9l7 7.5"/></svg></a>世界洋流速记</h1>
       <p>高中地理 · 分布规律 · 成因 · 影响</p>
     </div>
     <div class="actions">
