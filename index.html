@@ -224,6 +224,6 @@ $('#enter').onclick=e=>{
  document.body.classList.add('leaving')
  setTimeout(()=>location.href=url,285)
 }
-window.onpageshow=()=>{document.body.classList.remove('leaving');reset()}
+window.onpageshow=e=>{if(!e.persisted)return;document.body.classList.remove('leaving');reset()}
 </script>
 </html>
