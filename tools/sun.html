@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>太阳天球视运动模型</title>
+<meta name="claude:search" content="交互式太阳视运动教学模型：可旋转的观测者天球，显示地平圈、当天太阳周日轨迹、二分二至参考轨迹和太阳高度角、方位角。拖动时间、日期、纬度滑块，或播放周日运动与周年运动，并可切换到地面全景视角；演示时可一键隐藏网格等辅助线，支持浅色/深色主题切换。类似地理课的天球仪与太阳轨迹演示。">
+<script>window.__hostTheme=document.documentElement.getAttribute("data-theme");try{var t=JSON.parse(localStorage.getItem("sun-sphere-prefs")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字体异步加载：网络不通时不阻塞页面，直接使用系统中文字体 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root {
+  color-scheme: light;
+  --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", system-ui, sans-serif;
+  --bg: #eef0ec;
+  --panel: #ffffff;
+  --panel-2: #f6f7f4;
+  --stage: #fbfbf9;
+  --ink: #162027;
+  --muted: #5a666e;
+  --line: rgba(22, 32, 39, 0.11);
+  --line-2: rgba(22, 32, 39, 0.2);
+  --sun: #f0950f;
+  --sun-ink: #a85a00;
+  --sun-soft: rgba(240, 149, 15, 0.13);
+  --equinox: #0c8b80;
+  --summer: #d9472b;
+  --winter: #2c69d6;
+  --annual: #7a4fd0;
+  --rise: #0c8b80;
+  --set: #d9472b;
+  --dome: #4f8fd0;
+  --ground: #6f8f5c;
+  --ground-a: 0.2;
+  --sel: #162027;
+  --sel-ink: #ffffff;
+  --track: #d7dcd8;
+  --night: #b9c2cc;
+  --day: #f6c35c;
+  --danger: #c4421f;
+  --shadow: 0 1px 2px rgba(22, 32, 39, 0.05), 0 10px 30px rgba(22, 32, 39, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0e13;
+    --panel: #121820;
+    --panel-2: #0e141a;
+    --stage: #0d1319;
+    --ink: #e6ebee;
+    --muted: #93a0a8;
+    --line: rgba(230, 235, 238, 0.1);
+    --line-2: rgba(230, 235, 238, 0.2);
+    --sun: #ffb53b;
+    --sun-ink: #ffc966;
+    --sun-soft: rgba(255, 181, 59, 0.13);
+    --equinox: #4cc9bd;
+    --summer: #ff8a66;
+    --winter: #86aefc;
+    --annual: #b99cff;
+    --rise: #4cc9bd;
+    --set: #ff8a66;
+    --dome: #3d78b8;
+    --ground: #4c6d52;
+    --ground-a: 0.34;
+    --sel: #e6ebee;
+    --sel-ink: #0a0e13;
+    --track: #27313a;
+    --night: #2a3a52;
+    --day: #d79a2c;
+    --danger: #ff9370;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e13;
+  --panel: #121820;
+  --panel-2: #0e141a;
+  --stage: #0d1319;
+  --ink: #e6ebee;
+  --muted: #93a0a8;
+  --line: rgba(230, 235, 238, 0.1);
+  --line-2: rgba(230, 235, 238, 0.2);
+  --sun: #ffb53b;
+  --sun-ink: #ffc966;
+  --sun-soft: rgba(255, 181, 59, 0.13);
+  --equinox: #4cc9bd;
+  --summer: #ff8a66;
+  --winter: #86aefc;
+  --annual: #b99cff;
+  --rise: #4cc9bd;
+  --set: #ff8a66;
+  --dome: #3d78b8;
+  --ground: #4c6d52;
+  --ground-a: 0.34;
+  --sel: #e6ebee;
+  --sel-ink: #0a0e13;
+  --track: #27313a;
+  --night: #2a3a52;
+  --day: #d79a2c;
+  --danger: #ff9370;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+
+button, input, output { font: inherit; color: inherit; }
+button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: not-allowed; opacity: .42; }
+button[aria-pressed="true"], button.on {
+  background: var(--sel);
+  border-color: var(--sel);
+  color: var(--sel-ink);
+}
+:focus-visible { outline: 2.5px solid var(--sun); outline-offset: 2px; }
+
+/* ---------- frame ---------- */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.mark {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.brand h1 { font-size: 21px; line-height: 1.15; font-weight: 700; letter-spacing: .01em; }
+.brand p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.work {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 14px;
+  padding: 14px 18px;
+}
+.work.collapsed { grid-template-columns: minmax(0, 1fr); }
+.work.collapsed .side { display: none; }
+
+/* ---------- stage ---------- */
+.stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--stage);
+  box-shadow: var(--shadow);
+}
+.stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px 9px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.stage-head h2 { font-size: 16px; font-weight: 700; }
+.stage-head p { color: var(--muted); font-size: 13px; }
+.tools { display: flex; gap: 6px; flex: none; }
+.tools button { min-width: 40px; padding: 4px 11px; }
+.tools .sym { font-size: 19px; line-height: 1; }
+
+.canvas-wrap { position: relative; min-height: 0; overflow: hidden; }
+.canvas-wrap.bare .chip { display: none; }
+.tools { position: relative; align-items: center; }
+.tools .caret { min-width: 32px; padding: 4px 8px; }
+.tools .caret svg { width: 12px; height: 12px; display: block; transition: transform .15s; }
+.tools .caret[aria-expanded="true"] svg { transform: rotate(180deg); }
+.aux-btn { display: inline-flex; align-items: center; gap: 6px; }
+.aux-btn svg { width: 16px; height: 16px; flex: none; }
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: 236px;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+}
+.menu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.menu label:hover { background: var(--panel-2); }
+.menu input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.menu .master { font-weight: 500; }
+.menu .items { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.menu .items.off label { opacity: .45; }
+.menu p { padding: 6px 10px 4px; color: var(--muted); font-size: 12px; }
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.theme-btn svg { width: 16px; height: 16px; flex: none; }
+#sky { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#sky:active { cursor: grabbing; }
+#sky.locked { cursor: default; touch-action: pan-y; }
+
+.chip {
+  position: absolute;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 13px;
+  pointer-events: none;
+}
+.badge { top: 12px; left: 12px; max-width: calc(100% - 24px); line-height: 1.55; }
+.badge .state { font-weight: 700; color: var(--sun-ink); }
+.badge .state.below { color: var(--muted); }
+.badge .row2 { color: var(--muted); }
+.badge b { font-weight: 500; color: var(--ink); }
+.key { top: 12px; right: 12px; display: flex; gap: 12px; }
+.key span, .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.key i, .legend i { display: inline-block; width: 22px; border-top: 2px solid currentColor; }
+.key [data-key="equinox"] { color: var(--equinox); }
+.key [data-key="summer"] { color: var(--summer); }
+.key [data-key="winter"] { color: var(--winter); }
+.legend {
+  left: 12px;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  color: var(--muted);
+}
+.legend .today i { border-top: 3px solid var(--sun); }
+.legend .below i { border-top: 2px dashed var(--sun); opacity: .7; }
+.legend .annual i { border-top: 2px dotted var(--annual); }
+.legend .hour i { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--sun); }
+.legend .hint { color: var(--muted); opacity: .8; }
+
+/* ---------- side panel ---------- */
+.side {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.side > * + * { border-top: 1px solid var(--line); }
+.side-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+}
+.side-head h2 { font-size: 16px; font-weight: 700; }
+.side-head p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.pill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--sun-soft);
+  color: var(--sun-ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pill.polar { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+
+.lbl { display: block; color: var(--muted); font-size: 13px; }
+.metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.metrics > div { padding: 12px 16px 14px; }
+.metrics > div + div { border-left: 1px solid var(--line); }
+.big {
+  display: block;
+  margin-top: 2px;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--sun-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+.chart-box { padding: 12px 12px 8px 16px; }
+.chart-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.chart-head b { font-size: 13px; font-weight: 500; }
+.chart-head span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+#chart { display: block; width: 100%; height: 132px; cursor: ew-resize; touch-action: pan-y; }
+
+.events { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.events > div { padding: 11px 16px; }
+.events > div:nth-child(odd) { border-right: 1px solid var(--line); }
+.events > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+.ev { display: block; margin-top: 2px; font-size: 21px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-note { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#riseVal { color: var(--rise); }
+#setVal { color: var(--set); }
+
+.refs { padding: 12px 16px 10px; }
+.refs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
+.refs-head h3 { font-size: 14px; font-weight: 700; }
+.switch { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; cursor: pointer; user-select: none; }
+.switch input, .ref input { width: 17px; height: 17px; margin: 0; cursor: pointer; }
+.switch input { accent-color: var(--ink); }
+.ref {
+  display: grid;
+  grid-template-columns: 20px 28px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.ref i { display: block; border-top: 3px solid currentColor; }
+.ref b { font-weight: 500; color: var(--ink); }
+.ref small { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ref[data-ref="equinox"] { color: var(--equinox); }
+.ref[data-ref="summer"] { color: var(--summer); }
+.ref[data-ref="winter"] { color: var(--winter); }
+.ref input { accent-color: currentColor; }
+.refs.off .ref { opacity: .45; }
+
+.note { padding: 12px 16px 14px; font-size: 14px; line-height: 1.65; color: var(--muted); }
+.note strong { color: var(--ink); font-weight: 500; }
+.note details { margin-top: 8px; }
+.note summary { cursor: pointer; color: var(--ink); font-size: 13px; }
+.note details p { margin-top: 6px; font-size: 12.5px; line-height: 1.6; }
+
+/* ---------- control deck ---------- */
+.deck {
+  display: grid;
+  grid-template-columns: 214px repeat(3, minmax(0, 1fr));
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.blk { padding: 11px 16px 13px; }
+section.blk ~ section.blk { border-left: 1px solid var(--line); }
+.tabs { display: none; }
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 4px;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  border-radius: 0;
+  background: none;
+  line-height: 1.25;
+}
+.tabs button span { color: var(--muted); font-size: 12px; }
+.tabs button b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--ink); }
+.tabs button.driver span::after { content: " · 播放"; color: var(--sun-ink); }
+.blk.driver { background: linear-gradient(180deg, var(--sun-soft), transparent 80%); }
+.blk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.blk-head label, .blk-head .lbl { color: var(--muted); font-size: 13px; }
+.blk-head output { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.blk.driver .blk-head label::after { content: " · 播放驱动"; color: var(--sun-ink); font-size: 12px; }
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.seg button { min-height: 36px; padding: 4px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); }
+.play-row { display: grid; grid-template-columns: minmax(0, 1fr) 50px; gap: 6px; margin-top: 8px; }
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-color: var(--sun);
+  background: var(--sun);
+  color: #1d1300;
+  font-weight: 700;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+.play:hover:not(:disabled) { border-color: var(--sun-ink); }
+.play svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
+.speed { padding: 4px; font-weight: 500; }
+
+/* range */
+.range { position: relative; margin-top: 2px; }
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  --tr: var(--track);
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: var(--tr); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 99px; background: var(--tr); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--panel);
+}
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2.5px solid var(--sun); outline-offset: 2px; }
+input[type="range"]:focus-visible::-moz-range-thumb { outline: 2.5px solid var(--sun); outline-offset: 2px; }
+.ticks { position: relative; height: 14px; margin: -3px 11px 0; color: var(--muted); font-size: 10.5px; }
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; line-height: 1; }
+.ticks span::before { content: ""; display: block; width: 1px; height: 4px; margin: 0 auto 1px; background: var(--line-2); }
+
+.presets { display: grid; gap: 5px; margin-top: 6px; }
+.p6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.p4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.presets button { min-height: 36px; padding: 3px 4px; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.presets button.two { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; min-height: 42px; }
+.presets button.two small { font-size: 11.5px; color: var(--muted); }
+.presets button.two[aria-pressed="true"] small { color: inherit; opacity: .75; }
+
+/* ---------- ground dialog ---------- */
+dialog {
+  width: min(1200px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .45);
+}
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgba(5, 9, 13, .7); backdrop-filter: blur(4px); }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { font-size: 17px; font-weight: 700; }
+.dlg-head p { color: var(--muted); font-size: 13px; }
+.ground-wrap { position: relative; flex: 1 1 auto; min-height: 0; background: #0b1220; }
+#ground { display: block; width: 100%; height: min(64vh, 660px); }
+.hud { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.hud span { padding: 5px 10px; border-radius: 8px; background: rgba(6, 10, 16, .66); color: rgba(255, 255, 255, .7); font-size: 13px; backdrop-filter: blur(6px); }
+.hud b { margin-left: 5px; color: #fff; font-weight: 500; }
+.dlg-foot {
+  display: grid;
+  grid-template-columns: auto minmax(160px, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.dlg-foot .play { min-width: 112px; }
+.dlg-foot strong { color: var(--ink); font-weight: 500; }
+.dlg-foot .info { text-align: right; line-height: 1.4; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1320px) {
+  .work { grid-template-columns: minmax(0, 1fr) 330px; }
+  .deck { grid-template-columns: 196px repeat(3, minmax(0, 1fr)); }
+  .blk { padding-inline: 12px; }
+  .big { font-size: 28px; }
+}
+@media (max-height: 820px) and (min-width: 1101px) {
+  .top { padding-block: 6px; }
+  .blk { padding-block: 7px 9px; }
+  .presets button { min-height: 32px; }
+  .presets button.two { min-height: 38px; }
+  .seg button { min-height: 32px; }
+  .play-row button { min-height: 36px; }
+  .metrics > div { padding-block: 9px 10px; }
+  .events > div { padding-block: 8px; }
+  #chart { height: 112px; }
+}
+/* 平板与手机：天球吸顶，控制面板紧随其后，数据面板放到最后 */
+@media (max-width: 1100px) {
+  body { overflow: auto; }
+  .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
+  .work { display: contents; }
+  .stage {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: min(56svh, 640px);
+    min-height: 300px;
+    margin: 10px 10px 0;
+    overflow: visible;
+    box-shadow: 0 0 0 10px var(--bg), var(--shadow);
+  }
+  .canvas-wrap { border-radius: 0 0 14px 14px; }
+  .deck { order: 2; margin-top: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+  .deck section.blk:nth-of-type(3) { border-left: 0; }
+  .deck section.blk:nth-of-type(n+3) { border-top: 1px solid var(--line); }
+  .side { order: 3; margin: 10px; overflow: visible; }
+}
+
+/* 紧凑控制面板：模式与播放一行，时间 / 日期 / 纬度改为标签页 */
+@media (max-width: 680px), (orientation: landscape) and (max-height: 520px) {
+  .stage-head { padding: 6px 8px 6px 12px; }
+  .stage-head p { display: none; }
+  .tools .zoom { display: none; }
+  .tools button { min-height: 38px; }
+  .aux-btn span { display: none; }
+  .menu { max-height: 70dvh; overflow: auto; }
+  .menu label { min-height: 32px; }
+  .canvas-wrap .key, .canvas-wrap .legend { display: none; }
+  .badge { top: auto; bottom: 8px; left: 8px; padding: 5px 9px; font-size: 12px; line-height: 1.45; max-width: calc(100% - 16px); }
+
+  .deck { display: block; }
+  .deck section.blk, .deck section.blk ~ section.blk { border: 0; }
+  .mode-blk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 12px 4px; }
+  .mode-blk > .lbl { display: none; }
+  .mode-blk .seg, .mode-blk .play-row { margin-top: 0; }
+  .mode-blk .seg button { min-height: 38px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px 12px 0; border-bottom: 1px solid var(--line); }
+  .deck .blk-head { display: none; }
+  .deck section.pane { padding: 8px 12px 12px; background: none; }
+  .deck:not([data-tab="time"]) #timeBlk,
+  .deck:not([data-tab="date"]) #dateBlk,
+  .deck:not([data-tab="lat"]) #latBlk { display: none; }
+}
+
+@media (max-width: 680px) {
+  .top { flex-wrap: wrap; padding: 8px 12px; gap: 8px 10px; }
+  .mark { width: 32px; height: 32px; }
+  .brand h1 { font-size: 19px; }
+  .actions { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 48px; }
+  .actions button { padding-inline: 4px; font-size: 14px; }
+  .theme-btn span { display: none; }
+  .stage { height: 46svh; min-height: 280px; margin: 8px 8px 0; box-shadow: 0 0 0 8px var(--bg), var(--shadow); }
+  .deck { margin-top: 8px; }
+  .side { margin: 8px; }
+  .p6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .big { font-size: 26px; }
+  .dlg-foot { grid-template-columns: auto minmax(0, 1fr); }
+  .dlg-foot .info { grid-column: 1 / -1; text-align: left; }
+}
+
+/* 横屏手机：左侧天球固定，右侧滚动控制与数据 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .top { grid-column: 1 / -1; flex-wrap: nowrap; padding: 6px 12px; }
+  .brand p { display: none; }
+  .actions { width: auto; display: flex; }
+  .stage { grid-column: 1; grid-row: 2 / span 2; height: 100dvh; min-height: 0; margin: 0; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; }
+  .canvas-wrap { border-radius: 0; }
+  .deck { grid-column: 2; grid-row: 2; margin: 0; }
+  .side { grid-column: 2; grid-row: 3; margin: 8px; }
+}
+@media (pointer: coarse) {
+  button, .presets button { min-height: 44px; }
+  .presets button.two { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
+      <ellipse cx="20" cy="22" rx="17" ry="5.5" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/>
+      <path d="M6 26 Q20 -6 34 18" fill="none" stroke="var(--sun)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="26.5" cy="9.6" r="4" fill="var(--sun)"/>
+    </svg>
+    <div class="brand">
+      <h1><a href="../index.html" aria-label="返回主页" title="返回主页" style="color:inherit;text-decoration:none;display:inline-block;padding-right:.5em">‹</a>太阳天球视运动</h1>
+      <p>观测者天球 · 地方太阳时</p>
+    </div>
+    <div class="actions">
+      <button id="sideBtn" type="button" aria-pressed="true">数据面板</button>
+      <button id="groundBtn" type="button">地面视角</button>
+      <button id="fsBtn" type="button">全屏</button>
+      <button id="resetBtn" type="button">复位</button>
+      <button id="themeBtn" class="theme-btn" type="button" title="主题：跟随系统（点击切换）"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>自动</span></button>
+    </div>
+  </header>
+
+  <main class="work" id="work">
+    <section class="stage" aria-labelledby="stageTitle">
+      <div class="stage-head">
+        <div>
+          <h2 id="stageTitle">主天球</h2>
+          <p id="stageNote">周日运动 · 地平线上实线，地平线下虚线</p>
+        </div>
+        <div class="tools" aria-label="天球视角控制">
+          <button class="zoom" id="zoomOut" type="button" aria-label="缩小天球" title="缩小天球"><span class="sym">−</span></button>
+          <button class="zoom" id="zoomIn" type="button" aria-label="放大天球" title="放大天球"><span class="sym">+</span></button>
+          <button class="aux-btn" id="auxBtn" type="button" title="快捷键 H"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>隐藏辅助线</span></button>
+          <button class="caret" id="auxMenuBtn" type="button" aria-label="选择显示哪些辅助线" aria-expanded="false" aria-controls="auxMenu"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="lockBtn" type="button" aria-pressed="false">复位并锁定</button>
+          <div class="menu" id="auxMenu" role="group" aria-label="辅助线" hidden>
+            <label class="master"><input type="checkbox" id="auxAll" checked>显示辅助线</label>
+            <div class="items" id="auxItems">
+              <label><input type="checkbox" data-aux="grid" checked>天球网格</label>
+              <label><input type="checkbox" data-aux="ticks" checked>地平刻度</label>
+              <label><input type="checkbox" data-aux="axis" checked>天轴与天极</label>
+              <label><input type="checkbox" data-aux="vertical" checked>天顶与天底</label>
+              <label><input type="checkbox" data-aux="angles" checked>高度角与方位角</label>
+              <label><input type="checkbox" data-aux="sight" checked>观测视线</label>
+              <label><input type="checkbox" data-aux="hours" checked>整点标记</label>
+              <label><input type="checkbox" data-aux="overlays" checked>画布信息浮层</label>
+            </div>
+            <p>按 H 键一键隐藏 / 显示</p>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="sky" role="img" aria-label="可旋转的太阳天球：地平圈、当天太阳轨迹、二分二至参考轨迹、太阳当前位置与观测者视线"></canvas>
+        <div class="chip badge" aria-live="off">
+          <div>太阳 <span class="state" id="bState">地平线上</span> · 高度 <b id="bAlt">—</b> · 方位 <b id="bAz">—</b></div>
+          <div class="row2" id="bRow2">—</div>
+        </div>
+        <div class="chip key" id="refKey" aria-label="参考轨迹颜色">
+          <span data-key="equinox"><i></i>二分</span>
+          <span data-key="summer"><i></i>夏至</span>
+          <span data-key="winter"><i></i>冬至</span>
+        </div>
+        <div class="chip legend" aria-label="图例">
+          <span class="today"><i></i>当天轨迹</span>
+          <span class="below"><i></i>地平线下</span>
+          <span class="hour" id="hourLegend"><i></i>整点</span>
+          <span class="annual" id="annualLegend" hidden><i></i>周年位置</span>
+          <span class="hint">拖动旋转 · 滚轮缩放 · 双击复位 · H 隐藏辅助线</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" id="side" aria-labelledby="sideTitle">
+      <div class="side-head">
+        <div>
+          <h2 id="sideTitle">太阳位置</h2>
+          <p id="sideDate">夏至 · 6月21日</p>
+        </div>
+        <span class="pill" id="pill">昼长夜短</span>
+      </div>
+
+      <div class="metrics">
+        <div>
+          <span class="lbl">太阳高度</span>
+          <strong class="big" id="mAlt">—</strong>
+          <span class="sub" id="mAltSub">—</span>
+        </div>
+        <div>
+          <span class="lbl" title="方位角自正北顺时针计">太阳方位</span>
+          <strong class="big" id="mAz">—</strong>
+          <span class="sub" id="mAzSub">—</span>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head"><b id="chartTitle">太阳高度 · 一天内</b><span>点击或拖动可调整</span></div>
+        <canvas id="chart" aria-label="太阳高度变化曲线，点击或拖动可调整时间或日期"></canvas>
+      </div>
+
+      <div class="events" aria-label="当日日出日落">
+        <div><span class="lbl">日出</span><strong class="ev" id="riseVal">—</strong><span class="ev-note" id="riseNote">—</span></div>
+        <div><span class="lbl">日落</span><strong class="ev" id="setVal">—</strong><span class="ev-note" id="setNote">—</span></div>
+        <div><span class="lbl">昼长</span><strong class="ev" id="lenVal">—</strong><span class="ev-note" id="lenNote">—</span></div>
+        <div><span class="lbl">正午太阳高度</span><strong class="ev" id="noonVal">—</strong><span class="ev-note" id="noonNote">—</span></div>
+      </div>
+
+      <section class="refs" id="refs" aria-labelledby="refsTitle">
+        <div class="refs-head">
+          <h3 id="refsTitle">二分二至参考轨迹</h3>
+          <label class="switch"><input id="refsToggle" type="checkbox" checked>显示</label>
+        </div>
+        <label class="ref" data-ref="equinox"><input type="checkbox" data-ref="equinox" checked><i></i><b>二分</b><small>春分 / 秋分 · 天赤道</small></label>
+        <label class="ref" data-ref="summer"><input type="checkbox" data-ref="summer" checked><i></i><b>夏至</b><small>太阳直射北回归线</small></label>
+        <label class="ref" data-ref="winter"><input type="checkbox" data-ref="winter" checked><i></i><b>冬至</b><small>太阳直射南回归线</small></label>
+      </section>
+
+      <div class="note">
+        <div id="note"><strong>当前状态：</strong>—</div>
+        <details>
+          <summary>计算口径</summary>
+          <p>太阳位置按太阳中心计算，忽略大气折射与太阳视半径；时刻为地方太阳时。太阳赤纬采用以二分二至为节点的分段正弦近似（3月20日、6月21日、9月23日、12月22日），一年按 365 天计。</p>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="deck" id="deck" data-tab="time" aria-label="太阳视运动控制面板">
+    <section class="blk mode-blk" aria-label="运动模式">
+      <span class="lbl">运动模式</span>
+      <div class="seg" role="group" aria-label="选择运动模式">
+        <button id="dailyBtn" type="button" aria-pressed="true">周日运动</button>
+        <button id="annualBtn" type="button" aria-pressed="false">周年运动</button>
+      </div>
+      <div class="play-row">
+        <button class="play" id="playBtn" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg><span>播放一天</span></button>
+        <button class="speed" id="speedBtn" type="button" title="播放速度" aria-label="播放速度 1 倍">1×</button>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="选择要调整的参数">
+      <button type="button" role="tab" data-tab="time" aria-selected="true" aria-controls="timeBlk"><span>时间</span><b id="tabTime">12:00</b></button>
+      <button type="button" role="tab" data-tab="date" aria-selected="false" aria-controls="dateBlk"><span>日期</span><b id="tabDate">6月21日</b></button>
+      <button type="button" role="tab" data-tab="lat" aria-selected="false" aria-controls="latBlk"><span>纬度</span><b id="tabLat">40°N</b></button>
+    </div>
+
+    <section class="blk pane driver" id="timeBlk">
+      <div class="blk-head"><label for="timeRange">地方太阳时</label><output id="timeOut" for="timeRange">12:00</output></div>
+      <div class="range">
+        <input id="timeRange" type="range" min="0" max="1440" step="1" value="720">
+        <div class="ticks" id="timeTicks" aria-hidden="true"></div>
+      </div>
+      <div class="presets p6" aria-label="关键时间">
+        <button type="button" data-time="0">00:00</button>
+        <button type="button" data-time="6">06:00</button>
+        <button type="button" data-time="12">12:00</button>
+        <button type="button" data-time="18">18:00</button>
+        <button type="button" class="two" id="risePreset">日出<small>—</small></button>
+        <button type="button" class="two" id="setPreset">日落<small>—</small></button>
+      </div>
+    </section>
+
+    <section class="blk pane" id="dateBlk">
+      <div class="blk-head"><label for="dateRange">观测日期</label><output id="dateOut" for="dateRange">6月21日</output></div>
+      <div class="range">
+        <input id="dateRange" type="range" min="0" max="364" step="1" value="171">
+        <div class="ticks" id="dateTicks" aria-hidden="true"></div>
+      </div>
+      <div class="presets p4" aria-label="二分二至">
+        <button type="button" class="two" data-day="78">春分<small>3月20日</small></button>
+        <button type="button" class="two" data-day="171">夏至<small>6月21日</small></button>
+        <button type="button" class="two" data-day="265">秋分<small>9月23日</small></button>
+        <button type="button" class="two" data-day="355">冬至<small>12月22日</small></button>
+      </div>
+    </section>
+
+    <section class="blk pane" id="latBlk">
+      <div class="blk-head"><label for="latRange">观测纬度</label><output id="latOut" for="latRange">40°N</output></div>
+      <div class="range">
+        <input id="latRange" type="range" min="-90" max="90" step="0.1" value="40">
+        <div class="ticks" id="latTicks" aria-hidden="true"></div>
+      </div>
+      <div class="presets p4" aria-label="纬度预设">
+        <button type="button" data-lat="0">赤道</button>
+        <button type="button" data-lat="23.44">北回归线</button>
+        <button type="button" data-lat="40">40°N</button>
+        <button type="button" data-lat="66.56">北极圈</button>
+        <button type="button" data-lat="80">80°N</button>
+        <button type="button" data-lat="90">北极点</button>
+        <button type="button" data-lat="-23.44">南回归线</button>
+        <button type="button" data-lat="-90">南极点</button>
+      </div>
+    </section>
+  </footer>
+</div>
+
+<dialog id="groundDlg" aria-labelledby="groundTitle">
+  <div class="dlg-head">
+    <div>
+      <h2 id="groundTitle">地面观察视角</h2>
+      <p id="groundSub">站在观测点环视四周的 360° 全景</p>
+    </div>
+    <button id="groundClose" type="button">返回天球</button>
+  </div>
+  <div class="ground-wrap">
+    <canvas id="ground" role="img" aria-label="地面观察者全景：方位、太阳高度、当天轨迹与太阳位置"></canvas>
+    <div class="hud">
+      <span>日期<b id="gDate">—</b></span>
+      <span>纬度<b id="gLat">—</b></span>
+      <span>太阳<b id="gSun">—</b></span>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="play" id="gPlay" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg><span>播放</span></button>
+    <div class="range">
+      <input id="gTime" type="range" min="0" max="1440" step="1" value="720" aria-label="地方太阳时">
+    </div>
+    <div class="info"><strong id="gClock">12:00</strong> · <span id="gStatus">—</span><br><span id="gCenter">视野中央为正南 · 方位角从正北顺时针计</span></div>
+  </div>
+</dialog>
+
+<script>
+{
+"use strict";
+
+/* ================= constants ================= */
+const DEG = Math.PI / 180;
+const TAU = Math.PI * 2;
+const EPS = 23.44;
+const YEAR = 365;
+const EVENTS = [
+  { day: 78, name: "春分" },
+  { day: 171, name: "夏至" },
+  { day: 265, name: "秋分" },
+  { day: 355, name: "冬至" }
+];
+const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const COMPASS = [
+  "正北", "东北偏北", "东北", "东北偏东",
+  "正东", "东南偏东", "东南", "东南偏南",
+  "正南", "西南偏南", "西南", "西南偏西",
+  "正西", "西北偏西", "西北", "西北偏北"
+];
+const REFS = [
+  { id: "equinox", dec: 0 },
+  { id: "summer", dec: EPS },
+  { id: "winter", dec: -EPS }
+];
+const SPEEDS = [0.5, 1, 2, 4];
+const DAILY_RATE = 3;     // 地方时小时 / 秒
+const ANNUAL_RATE = 20;   // 天 / 秒
+const ZOOM_MIN = 2.45;
+const ZOOM_MAX = 4.6;
+const DEFAULTS = Object.freeze({ day: 171, lat: 40, time: 12, mode: "daily", speed: 1, showRefs: true });
+const CAM0 = Object.freeze({ yaw: 306 * DEG, pitch: 23 * DEG, dist: 3.22 });
+
+/* ================= state ================= */
+const S = {
+  ...DEFAULTS,
+  refs: { equinox: true, summer: true, winter: true },
+  playing: false
+};
+const cam = { ...CAM0 };
+let locked = false;
+let sideOpen = true;
+let groundOpen = false;
+
+// 辅助线：总开关 + 分项，演示时可一键隐藏
+const AUX_KEYS = ["grid", "ticks", "axis", "vertical", "angles", "sight", "hours", "overlays"];
+const aux = Object.fromEntries(AUX_KEYS.map((k) => [k, true]));
+let auxOn = true;
+const show = (k) => auxOn && aux[k];
+
+// 主题：auto 跟随系统（或宿主页面），light / dark 为手动
+const THEMES = ["auto", "light", "dark"];
+const THEME_TEXT = { auto: "自动", light: "浅色", dark: "深色" };
+const THEME_ICON = {
+  auto: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  light: '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  dark: '<path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z" fill="currentColor"/>'
+};
+const EYE_ON = '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
+const EYE_OFF = EYE_ON + '<path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+let theme = "auto";
+let hostTheme = window.__hostTheme ?? null;
+
+const PREF_KEY = "sun-sphere-prefs";
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+    if (THEMES.includes(p.theme)) theme = p.theme;
+    if (typeof p.auxOn === "boolean") auxOn = p.auxOn;
+    if (p.aux) for (const k of AUX_KEYS) if (typeof p.aux[k] === "boolean") aux[k] = p.aux[k];
+  } catch (e) { /* 存储不可用时使用默认值 */ }
+}
+function savePrefs() {
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ theme, auxOn, aux })); } catch (e) { /* 忽略 */ }
+}
+
+/* ================= helpers ================= */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mod = (v, m) => ((v % m) + m) % m;
+const pad2 = (n) => String(n).padStart(2, "0");
+const circDist = (a, b, p) => { const d = Math.abs(mod(a, p) - mod(b, p)); return Math.min(d, p - d); };
+const isUp = (alt) => alt > -0.005;   // 容忍浮点误差：日出日落时刻视为在地平线上
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const scale3 = (a, k) => ({ x: a.x * k, y: a.y * k, z: a.z * k });
+const lerp3 = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const unit = (a) => { const l = Math.hypot(a.x, a.y, a.z) || 1; return scale3(a, 1 / l); };
+const horiz = (alt, az, r = 1) => ({
+  x: r * Math.cos(alt * DEG) * Math.sin(az * DEG),
+  y: r * Math.cos(alt * DEG) * Math.cos(az * DEG),
+  z: r * Math.sin(alt * DEG)
+});
+function hexRGB(hex) {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgba(hex, a) { const [r, g, b] = hexRGB(hex); return `rgba(${r},${g},${b},${a})`; }
+function mixHex(a, b, t) {
+  const A = hexRGB(a), B = hexRGB(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+/* ================= astronomy ================= */
+// 以二分二至为节点的分段正弦赤纬，节点与日期预设严格一致
+function declination(day) {
+  const d = mod(day, YEAR);
+  if (d >= 355 || d < 78) {
+    const e = d >= 355 ? d - 355 : d + YEAR - 355;
+    return -EPS * Math.cos(clamp(e / 88, 0, 1) * Math.PI / 2);
+  }
+  if (d < 171) return EPS * Math.sin((d - 78) / 93 * Math.PI / 2);
+  if (d < 265) return EPS * Math.cos((d - 171) / 94 * Math.PI / 2);
+  return -EPS * Math.sin((d - 265) / 90 * Math.PI / 2);
+}
+
+// 地平坐标单位向量：x 东，y 北，z 天顶。极点处自然取极限，无需特判
+function sunVector(lat, dec, t) {
+  const phi = lat * DEG, d = dec * DEG, h = (t - 12) * 15 * DEG;
+  return {
+    x: -Math.cos(d) * Math.sin(h),
+    y: Math.cos(phi) * Math.sin(d) - Math.sin(phi) * Math.cos(d) * Math.cos(h),
+    z: Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.cos(h)
+  };
+}
+
+function sunPos(lat, dec, t) {
+  const v = sunVector(lat, dec, t);
+  const alt = Math.asin(clamp(v.z, -1, 1)) / DEG;
+  const az = Math.hypot(v.x, v.y) < 1e-9 ? 0 : mod(Math.atan2(v.x, v.y) / DEG, 360);
+  return { alt, az, v };
+}
+
+function dayInfo(lat, dec) {
+  const noon = sunPos(lat, dec, 12);
+  const mid = sunPos(lat, dec, 0);
+  const pole = Math.abs(lat) > 89.995;
+  let mode = "normal", half = 6, c = 0;
+  if (pole) {
+    mode = noon.alt > 0.05 ? "day" : noon.alt < -0.05 ? "night" : "pole-edge";
+  } else {
+    c = -Math.tan(lat * DEG) * Math.tan(dec * DEG);
+    if (c < -1.000002) mode = "day";
+    else if (c > 1.000002) mode = "night";
+    else if (Math.abs(c) >= 0.999998) mode = "edge";
+    else half = Math.acos(c) / DEG / 15;
+  }
+  const info = { mode, pole, noonAlt: noon.alt, midAlt: mid.alt, len: 0, rise: null, set: null, edgeDay: c < 0 };
+  if (mode === "normal") {
+    info.rise = { t: 12 - half, ...sunPos(lat, dec, 12 - half) };
+    info.set = { t: 12 + half, ...sunPos(lat, dec, 12 + half) };
+    info.len = half * 2;
+  } else if (mode === "day") info.len = 24;
+  else if (mode === "edge") info.len = info.edgeDay ? 24 : 0;
+
+  if (pole) info.noonDir = "参考经线方向";
+  else if (Math.abs(lat - dec) < 0.05) info.noonDir = "天顶";
+  else info.noonDir = lat < dec ? "正北" : "正南";
+
+  info.polar = mode !== "normal";
+  if (mode === "day") info.label = "极昼";
+  else if (mode === "night") info.label = "极夜";
+  else if (mode === "edge") info.label = info.edgeDay ? "极昼边界" : "极夜边界";
+  else if (mode === "pole-edge") info.label = "极昼极夜交替";
+  else if (Math.abs(info.len - 12) < 0.03) info.label = "昼夜等长";
+  else info.label = info.len > 12 ? "昼长夜短" : "昼短夜长";
+  return info;
+}
+
+/* ================= formatting ================= */
+function fmtAngle(v) {
+  const r = Math.round(Math.abs(v) * 60);
+  const sign = v < -0.008 && r > 0 ? "−" : "";
+  return `${sign}${Math.floor(r / 60)}°${pad2(r % 60)}′`;
+}
+function fmtLat(v) {
+  if (Math.abs(v) < 0.05) return "0°";
+  const r = Math.round(Math.abs(v) * 10) / 10;
+  return `${Number.isInteger(r) ? r : r.toFixed(1)}°${v > 0 ? "N" : "S"}`;
+}
+function fmtDec(v) { return Math.abs(v) < 0.01 ? "0°" : `${fmtAngle(Math.abs(v))}${v > 0 ? "N" : "S"}`; }
+function fmtClock(h, allow24 = false) {
+  let m = Math.round(h * 60);
+  if (allow24 && m >= 1440) return "24:00";
+  m = mod(m, 1440);
+  return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+}
+function fmtDur(h) {
+  const m = clamp(Math.round(h * 60), 0, 1440);
+  const hh = Math.floor(m / 60), mm = m % 60;
+  if (hh === 24) return "24小时";
+  if (hh === 0) return `${mm}分`;
+  return mm ? `${hh}小时${mm}分` : `${hh}小时`;
+}
+function dateParts(day) {
+  let r = mod(Math.round(day), YEAR), m = 0;
+  while (r >= MONTHS[m]) { r -= MONTHS[m]; m++; }
+  return { m, d: r + 1 };
+}
+function fmtDate(day) { const p = dateParts(day); return `${p.m + 1}月${p.d}日`; }
+function eventName(day) {
+  const e = EVENTS.find((ev) => circDist(day, ev.day, YEAR) <= 0.55);
+  return e ? e.name : "";
+}
+function fmtDateEvt(day) { const e = eventName(day); return e ? `${e} · ${fmtDate(day)}` : fmtDate(day); }
+function azName(az) { return COMPASS[Math.round(mod(az, 360) / 22.5) % 16]; }
+function azLabel(p, pole) {
+  if (p.alt > 89.95) return "天顶附近";
+  if (p.alt < -89.95) return "天底附近";
+  if (pole) return "相对方位";
+  return azName(p.az);
+}
+
+/* ================= DOM ================= */
+const el = {};
+[
+  "app", "work", "side", "sky", "chart", "ground", "groundDlg", "stageNote",
+  "bState", "bAlt", "bAz", "bRow2", "refKey", "annualLegend",
+  "sideDate", "pill", "mAlt", "mAltSub", "mAz", "mAzSub", "chartTitle",
+  "riseVal", "riseNote", "setVal", "setNote", "lenVal", "lenNote", "noonVal", "noonNote",
+  "refs", "refsToggle", "note",
+  "dailyBtn", "annualBtn", "playBtn", "speedBtn",
+  "timeBlk", "dateBlk", "latBlk", "timeRange", "dateRange", "latRange", "timeOut", "dateOut", "latOut",
+  "timeTicks", "dateTicks", "latTicks", "risePreset", "setPreset",
+  "sideBtn", "groundBtn", "fsBtn", "resetBtn", "zoomIn", "zoomOut", "lockBtn",
+  "deck", "tabTime", "tabDate", "tabLat",
+  "canvasWrap", "hourLegend", "auxBtn", "auxMenuBtn", "auxMenu", "auxAll", "auxItems", "themeBtn",
+  "groundClose", "gDate", "gLat", "gSun", "gPlay", "gTime", "gClock", "gStatus", "gCenter"
+].forEach((id) => { el[id] = $(id); });
+el.refBoxes = [...document.querySelectorAll("input[data-ref]")];
+el.keyItems = [...document.querySelectorAll("[data-key]")];
+el.timePresets = [...document.querySelectorAll("[data-time]")];
+el.dayPresets = [...document.querySelectorAll("[data-day]")];
+el.latPresets = [...document.querySelectorAll("[data-lat]")];
+el.auxBoxes = [...document.querySelectorAll("input[data-aux]")];
+el.tabs = [...document.querySelectorAll(".tabs [data-tab]")];
+
+function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+function setPressed(node, on) { const v = String(!!on); if (node.getAttribute("aria-pressed") !== v) node.setAttribute("aria-pressed", v); }
+
+/* ---- slider ticks & static tracks ---- */
+const tickPos = (p) => `calc(11px + (100% - 22px) * ${p.toFixed(5)})`;
+function ticks(node, items) {
+  node.innerHTML = items.map(([p, t]) => `<span style="left:${(p * 100).toFixed(3)}%">${t}</span>`).join("");
+}
+ticks(el.timeTicks, [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => [h / 24, h % 6 === 0 ? String(h) : ""]));
+{
+  let acc = 0;
+  const items = [];
+  MONTHS.forEach((len, i) => { items.push([acc / 364, i % 3 === 0 ? `${i + 1}月` : ""]); acc += len; });
+  ticks(el.dateTicks, items);
+}
+ticks(el.latTicks, [[-90, "90S"], [-66.56, ""], [-23.44, ""], [0, "0"], [23.44, ""], [66.56, ""], [90, "90N"]]
+  .map(([v, t]) => [(v + 90) / 180, t]));
+
+el.dateRange.style.setProperty("--tr", `linear-gradient(90deg,
+  color-mix(in srgb, var(--winter) 60%, var(--track)) 0%,
+  color-mix(in srgb, var(--equinox) 60%, var(--track)) ${tickPos(78 / 364)},
+  color-mix(in srgb, var(--summer) 60%, var(--track)) ${tickPos(171 / 364)},
+  color-mix(in srgb, var(--equinox) 60%, var(--track)) ${tickPos(265 / 364)},
+  color-mix(in srgb, var(--winter) 60%, var(--track)) ${tickPos(355 / 364)},
+  color-mix(in srgb, var(--winter) 60%, var(--track)) 100%)`);
+{
+  // 五带：寒带 / 温带 / 热带
+  const z = [[-90, "winter"], [-66.56, "track"], [-23.44, "summer"], [23.44, "track"], [66.56, "winter"], [90, null]];
+  const stops = [];
+  for (let i = 0; i < z.length - 1; i++) {
+    const col = z[i][1] === "track" ? "var(--track)" : `color-mix(in srgb, var(--${z[i][1]}) 45%, var(--track))`;
+    stops.push(`${col} ${tickPos((z[i][0] + 90) / 180)}`, `${col} ${tickPos((z[i + 1][0] + 90) / 180)}`);
+  }
+  el.latRange.style.setProperty("--tr", `linear-gradient(90deg, ${stops.join(",")})`);
+}
+
+/* ================= theme palette for canvases ================= */
+let PAL = {};
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = (n) => cs.getPropertyValue(n).trim();
+  PAL = {
+    font: g("--font"),
+    ink: g("--ink"), muted: g("--muted"), stage: g("--stage"), panel: g("--panel"),
+    sun: g("--sun"), sunInk: g("--sun-ink"),
+    equinox: g("--equinox"), summer: g("--summer"), winter: g("--winter"), annual: g("--annual"),
+    rise: g("--rise"), set: g("--set"), dome: g("--dome"), ground: g("--ground"),
+    groundA: parseFloat(g("--ground-a")) || 0.25
+  };
+}
+
+/* ================= canvas plumbing ================= */
+function surface(node) { return { el: node, ctx: node.getContext("2d"), w: 0, h: 0 }; }
+const skyC = surface(el.sky), chartC = surface(el.chart), groundC = surface(el.ground);
+function fit(c) {
+  const r = c.el.getBoundingClientRect();
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if (!w || !h) { c.w = c.h = 0; return false; }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+  if (c.el.width !== pw || c.el.height !== ph) { c.el.width = pw; c.el.height = ph; }
+  c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.w = w; c.h = h;
+  return true;
+}
+
+function label(ctx, text, x, y, o = {}) {
+  const size = o.size || 12;
+  ctx.save();
+  ctx.font = `${o.weight || 500} ${size}px ${PAL.font}`;
+  ctx.textAlign = o.align || "center";
+  ctx.textBaseline = "middle";
+  if (o.bg) {
+    const tw = ctx.measureText(text).width;
+    const px = o.px ?? 6, py = o.py ?? 3.5;
+    const bw = tw + px * 2, bh = size + py * 2;
+    const left = ctx.textAlign === "left" ? x - px : ctx.textAlign === "right" ? x - tw - px : x - bw / 2;
+    ctx.globalAlpha = o.bgAlpha ?? 0.88;
+    ctx.fillStyle = o.bg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(left, y - bh / 2, bw, bh, o.r ?? 6); else ctx.rect(left, y - bh / 2, bw, bh);
+    ctx.fill();
+  }
+  ctx.globalAlpha = o.alpha ?? 1;
+  ctx.fillStyle = o.color || PAL.ink;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/* ================= main celestial sphere ================= */
+function projector(w, h) {
+  const cp = Math.cos(cam.pitch);
+  const pos = { x: cam.dist * cp * Math.sin(cam.yaw), y: cam.dist * cp * Math.cos(cam.yaw), z: cam.dist * Math.sin(cam.pitch) };
+  const fwd = unit(scale3(pos, -1));
+  const right = unit(cross(fwd, { x: 0, y: 0, z: 1 }));
+  const up = cross(right, fwd);
+  const m = Math.max(1, Math.min(w, h * 1.08));
+  const focal = m * 1.2;
+  const cx = w / 2, cy = h / 2 + m * 0.012;
+  const project = (p) => {
+    const r = sub3(p, pos);
+    const depth = dot(r, fwd);
+    return { x: cx + dot(r, right) / depth * focal, y: cy - dot(r, up) / depth * focal, depth };
+  };
+  return {
+    project, cx, cy,
+    R: focal * Math.tan(Math.asin(1 / cam.dist)),  // 球面外轮廓（球心在视轴上，严格成立）
+    view: unit(pos),
+    limb: 1 / cam.dist                            // p·view > limb ⇒ 球面朝向相机的一侧
+  };
+}
+
+// 按“地平上/下”“球面前/后”切分曲线，并在边界处插值，避免断口
+function splitRuns(pts, P) {
+  const fz = (p) => p.z + 1e-9;
+  const fl = (p) => dot(p, P.view) - P.limb;
+  const key = (p) => (fz(p) < 0 ? 1 : 0) | (fl(p) < 0 ? 2 : 0);
+  const runs = [];
+  let cur = [pts[0]], k = key(pts[0]);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], kb = key(b);
+    if (kb === k) { cur.push(b); continue; }
+    let t = 1;
+    for (const f of [fz, fl]) {
+      const fa = f(a), fb = f(b);
+      if ((fa < 0) !== (fb < 0)) t = Math.min(t, fa / (fa - fb));
+    }
+    const m = lerp3(a, b, t);
+    cur.push(m);
+    runs.push({ k, pts: cur });
+    cur = [m, b];
+    k = kb;
+  }
+  runs.push({ k, pts: cur });
+  return runs;
+}
+
+function stroke3(ctx, P, pts, st, pass) {
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = st.color;
+  ctx.lineWidth = st.width || 1;
+  for (const run of splitRuns(pts, P)) {
+    const below = (run.k & 1) === 1, back = (run.k & 2) === 2;
+    if (pass === "below" && !below) continue;
+    if (pass === "above" && below) continue;
+    ctx.globalAlpha = (st.alpha ?? 1) * (below ? st.lowAlpha ?? 0.5 : 1) * (back ? st.back ?? 0.5 : 1);
+    ctx.setLineDash(below ? st.lowDash || [6, 6] : st.dash || []);
+    ctx.beginPath();
+    run.pts.forEach((p, i) => { const s = P.project(p); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const ring = (alt, n = 144) => Array.from({ length: n + 1 }, (_, i) => horiz(alt, i / n * 360));
+const verticalCircle = (az, n = 144) => Array.from({ length: n + 1 }, (_, i) => {
+  const th = i / n * TAU;
+  return { x: Math.cos(th) * Math.sin(az * DEG), y: Math.cos(th) * Math.cos(az * DEG), z: Math.sin(th) };
+});
+const dayPath = (lat, dec, n = 240) => Array.from({ length: n + 1 }, (_, i) => sunVector(lat, dec, i / n * 24));
+const yearPath = (lat, t, n = 365) => Array.from({ length: n + 1 }, (_, i) => sunVector(lat, declination(i / n * YEAR), t));
+
+function drawSky(D) {
+  const { ctx, w, h } = skyC;
+  if (!w) return;
+  ctx.clearRect(0, 0, w, h);
+  const P = projector(w, h);
+  const fs = clamp(Math.min(w, h) / 640, 0.85, 1.15);
+  const ink = PAL.ink;
+
+  // 天球
+  const g = ctx.createRadialGradient(P.cx - P.R * 0.35, P.cy - P.R * 0.45, P.R * 0.05, P.cx, P.cy, P.R);
+  g.addColorStop(0, rgba(PAL.dome, 0.16));
+  g.addColorStop(1, rgba(PAL.dome, 0.035));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(P.cx, P.cy, P.R, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = rgba(ink, 0.16);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const phi = S.lat * DEG;
+  const ncp = { x: 0, y: Math.cos(phi), z: Math.sin(phi) };
+  const curves = [];
+  if (show("grid")) {
+    curves.push(
+      ...[30, 60, -30, -60].map((a) => ({ pts: ring(a), st: { color: ink, alpha: 0.12, back: 0.6, lowAlpha: 0.85, lowDash: [3, 6] } })),
+      { pts: verticalCircle(0), st: { color: ink, alpha: 0.2, back: 0.6, lowAlpha: 0.75, lowDash: [3, 6] } },
+      { pts: verticalCircle(90), st: { color: ink, alpha: 0.12, back: 0.6, lowAlpha: 0.8, lowDash: [3, 6] } }
+    );
+  }
+  if (show("axis")) {
+    curves.push({ pts: [scale3(ncp, 1.16), scale3(ncp, -1.16)], st: { color: ink, alpha: 0.42, dash: [2, 5], lowAlpha: 0.7, lowDash: [2, 5], back: 1 } });
+  }
+  if (S.showRefs) {
+    for (const r of REFS) {
+      if (!S.refs[r.id]) continue;
+      curves.push({ pts: dayPath(S.lat, r.dec, 200), st: { color: PAL[r.id], width: 1.6, alpha: 0.85, lowAlpha: 0.4, lowDash: [5, 6], back: 0.5 } });
+    }
+  }
+  if (S.mode === "annual") {
+    curves.push({ pts: yearPath(S.lat, S.time), st: { color: PAL.annual, width: 3, alpha: 1, dash: [0.1, 6], lowAlpha: 0.55, lowDash: [0.1, 6], back: 0.6 } });
+  }
+  curves.push({ pts: dayPath(S.lat, D.dec, 300), st: { color: PAL.sun, width: 3.2, alpha: 1, lowAlpha: 0.55, lowDash: [7, 7], back: 0.55 } });
+
+  // 地平线以下 → 地平面 → 地平线以上：地平面遮挡地下部分，形成层次
+  for (const c of curves) stroke3(ctx, P, c.pts, c.st, "below");
+  hourDots(ctx, P, D, "below");
+  drawHorizon(ctx, P, fs);
+  for (const c of curves) stroke3(ctx, P, c.pts, c.st, "above");
+  hourDots(ctx, P, D, "above");
+
+  drawAngles(ctx, P, D, fs);
+  drawVertical(ctx, P, fs, ncp);
+  drawRiseSet(ctx, P, D, fs);
+  drawSun(ctx, P, D, fs);
+  drawObserver(ctx, P, fs);
+  for (const [t, az] of [["北", 0], ["东", 90], ["南", 180], ["西", 270]]) {
+    const s = P.project(horiz(0, az, 1.12));
+    label(ctx, t, s.x, s.y, { size: 16 * fs, weight: 700, bg: PAL.panel, px: 7, py: 4, color: ink });
+  }
+}
+
+function hourDots(ctx, P, D, pass) {
+  if (!show("hours")) return;
+  ctx.save();
+  for (let k = 0; k < 24; k++) {
+    const v = sunVector(S.lat, D.dec, k);
+    const below = v.z < -1e-9;
+    if ((pass === "below") !== below) continue;
+    const back = dot(v, P.view) < P.limb;
+    const s = P.project(v);
+    const r = k === 12 ? 4 : 2.6;
+    ctx.globalAlpha = (below ? 0.55 : 1) * (back ? 0.55 : 1);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, TAU);
+    if (below) {
+      ctx.fillStyle = PAL.stage; ctx.fill();
+      ctx.strokeStyle = PAL.sun; ctx.lineWidth = 1.2; ctx.stroke();
+    } else {
+      ctx.fillStyle = PAL.sun; ctx.fill();
+      ctx.strokeStyle = PAL.stage; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawHorizon(ctx, P, fs) {
+  const pts = ring(0, 180).map(P.project);
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y)));
+  ctx.closePath();
+  ctx.globalAlpha = PAL.groundA;
+  ctx.fillStyle = PAL.ground;
+  ctx.fill();
+  ctx.restore();
+  const ink = PAL.ink;
+  const straight = { color: ink, alpha: 0.2, dash: [3, 6], back: 1 };
+  if (show("grid")) {
+    stroke3(ctx, P, [horiz(0, 90, 0.98), horiz(0, 270, 0.98)], straight, "above");
+    stroke3(ctx, P, [horiz(0, 0, 0.98), horiz(0, 180, 0.98)], straight, "above");
+  }
+  stroke3(ctx, P, ring(0, 180), { color: ink, width: 1.6, alpha: 0.7, back: 0.6 }, "above");
+  if (!show("ticks")) return;
+  ctx.save();
+  ctx.strokeStyle = ink;
+  for (let az = 0; az < 360; az += 15) {
+    const major = az % 45 === 0;
+    const a = P.project(horiz(0, az, major ? 0.962 : 0.98)), b = P.project(horiz(0, az, 1.012));
+    ctx.globalAlpha = major ? 0.55 : 0.28;
+    ctx.lineWidth = major ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawAngles(ctx, P, D, fs) {
+  const sun = D.sun;
+  const o = P.project({ x: 0, y: 0, z: 0 });
+  const above = isUp(sun.alt);
+  // 观测者 → 太阳视线
+  if (show("sight")) {
+    stroke3(ctx, P, [{ x: 0, y: 0, z: 0 }, sun.v], { color: PAL.sun, width: above ? 2 : 1.4, alpha: above ? 0.9 : 0.55, dash: [], lowAlpha: 1, lowDash: [4, 5], back: 1 }, "all");
+  }
+  if (!show("angles")) return;
+  // 地平上的投影方向
+  stroke3(ctx, P, [{ x: 0, y: 0, z: 0 }, horiz(0, sun.az)], { color: PAL.ink, alpha: 0.32, dash: [3, 5], back: 1 }, "all");
+  // 天球上沿地平经圈的高度弧
+  if (Math.abs(sun.alt) > 0.5) {
+    const n = Math.max(6, Math.round(Math.abs(sun.alt) / 3));
+    const arc = Array.from({ length: n + 1 }, (_, i) => horiz(sun.alt * i / n, sun.az));
+    stroke3(ctx, P, arc, { color: PAL.sun, width: 1.4, alpha: 0.75, dash: [3, 4], lowAlpha: 0.75, lowDash: [3, 4], back: 0.7 }, "all");
+    // 观测者旁的高度角小弧 h
+    const r = 0.3;
+    const small = Array.from({ length: n + 1 }, (_, i) => horiz(sun.alt * i / n, sun.az, r));
+    stroke3(ctx, P, small, { color: PAL.sunInk, width: 1.6, alpha: 0.95, dash: [], lowAlpha: 1, lowDash: [], back: 1 }, "all");
+    const lp = P.project(horiz(sun.alt / 2, sun.az, r + 0.09));
+    label(ctx, "h", lp.x, lp.y, { size: 12 * fs, weight: 700, color: PAL.sunInk, bg: PAL.panel, px: 4, py: 2, bgAlpha: 0.7 });
+  }
+  // 地平面上自正北顺时针的方位角弧 A
+  if (!D.info.pole && sun.alt < 89.5 && sun.alt > -89.5 && sun.az > 1) {
+    const n = Math.max(8, Math.round(sun.az / 4));
+    const arc = Array.from({ length: n + 1 }, (_, i) => horiz(0, sun.az * i / n, 0.2));
+    stroke3(ctx, P, arc, { color: PAL.ink, width: 1.2, alpha: 0.5, back: 1 }, "above");
+    const lp = P.project(horiz(0, sun.az / 2, 0.27));
+    label(ctx, "A", lp.x, lp.y, { size: 11 * fs, weight: 700, color: PAL.muted, bg: PAL.panel, px: 4, py: 2, bgAlpha: 0.7 });
+  }
+}
+
+function drawVertical(ctx, P, fs, ncp) {
+  const showV = show("vertical"), showA = show("axis");
+  const nearPole = Math.abs(S.lat) > 88;
+  if (showA && (!nearPole || !showV)) {
+    const a = P.project(scale3(ncp, 1.16)), b = P.project(scale3(ncp, -1.16));
+    label(ctx, "天北极", a.x, a.y, { size: 11 * fs, color: PAL.muted, bg: PAL.panel, bgAlpha: 0.7 });
+    label(ctx, "天南极", b.x, b.y, { size: 11 * fs, color: PAL.muted, bg: PAL.panel, bgAlpha: 0.7, alpha: 0.75 });
+  }
+  if (!showV) return;
+  const o = { x: 0, y: 0, z: 0 };
+  stroke3(ctx, P, [o, { x: 0, y: 0, z: 1 }], { color: PAL.ink, alpha: 0.38, dash: [4, 6], back: 1 }, "all");
+  stroke3(ctx, P, [o, { x: 0, y: 0, z: -1 }], { color: PAL.ink, alpha: 0.3, lowAlpha: 1, lowDash: [4, 6], back: 1 }, "all");
+  const z = P.project({ x: 0, y: 0, z: 1 }), n = P.project({ x: 0, y: 0, z: -1 });
+  const zt = nearPole && showA ? (S.lat > 0 ? "天顶 · 天北极" : "天顶 · 天南极") : "天顶";
+  const nt = nearPole && showA ? (S.lat > 0 ? "天底 · 天南极" : "天底 · 天北极") : "天底";
+  for (const [p, t] of [[z, zt], [n, nt]]) {
+    ctx.save();
+    ctx.fillStyle = PAL.ink;
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, TAU); ctx.fill();
+    ctx.restore();
+    label(ctx, t, p.x + 10, p.y, { size: 12 * fs, align: "left", color: PAL.muted, bg: PAL.panel, bgAlpha: 0.75 });
+  }
+}
+
+function drawRiseSet(ctx, P, D, fs) {
+  if (D.info.mode !== "normal") return;
+  const o = P.project({ x: 0, y: 0, z: 0 });
+  for (const [ev, name, color] of [[D.info.rise, "日出", PAL.rise], [D.info.set, "日落", PAL.set]]) {
+    const s = P.project(horiz(0, ev.az));
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 5.5, 0, TAU);
+    ctx.fillStyle = PAL.panel; ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.restore();
+    // 标签放在朝向观测者一侧，避开四方位字
+    const dx = o.x - s.x, dy = o.y - s.y, l = Math.hypot(dx, dy) || 1;
+    const off = 30 * fs;
+    label(ctx, `${name} ${fmtClock(ev.t)}`, s.x + dx / l * off, s.y + dy / l * off, { size: 11.5 * fs, color, bg: PAL.panel, weight: 700 });
+  }
+}
+
+function drawSun(ctx, P, D, fs) {
+  const s = P.project(D.sun.v);
+  const above = isUp(D.sun.alt);
+  const r = (above ? 11 : 8.5) * fs;
+  if (above) {
+    const glow = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, r * 5);
+    glow.addColorStop(0, rgba(PAL.sun, 0.75));
+    glow.addColorStop(0.3, rgba(PAL.sun, 0.22));
+    glow.addColorStop(1, rgba(PAL.sun, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(s.x, s.y, r * 5, 0, TAU); ctx.fill();
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(s.x, s.y, r, 0, TAU);
+  if (above) {
+    const disc = ctx.createRadialGradient(s.x - r * 0.3, s.y - r * 0.3, 1, s.x, s.y, r);
+    disc.addColorStop(0, "#fff6d6");
+    disc.addColorStop(0.55, "#ffd166");
+    disc.addColorStop(1, "#f08c00");
+    ctx.fillStyle = disc;
+    ctx.fill();
+    ctx.strokeStyle = "#fff1c1";
+    ctx.lineWidth = 1.5;
+  } else {
+    ctx.fillStyle = PAL.stage;
+    ctx.fill();
+    ctx.strokeStyle = PAL.sun;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 3]);
+  }
+  ctx.stroke();
+  ctx.restore();
+  label(ctx, above ? "太阳" : "太阳（地平线下）", s.x, s.y - r - 14 * fs, { size: 12 * fs, weight: 700, color: above ? PAL.sunInk : PAL.muted, bg: PAL.panel });
+}
+
+function drawObserver(ctx, P, fs) {
+  const o = P.project({ x: 0, y: 0, z: 0 });
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(o.x, o.y, 5, 0, TAU);
+  ctx.fillStyle = PAL.ink; ctx.fill();
+  ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  label(ctx, "观测者", o.x, o.y + 18 * fs, { size: 11.5 * fs, color: PAL.ink, bg: PAL.panel, bgAlpha: 0.8 });
+}
+
+/* ================= altitude chart ================= */
+const CH = { l: 34, r: 8, t: 14, b: 20 };
+function chartGeom() {
+  const { w, h } = chartC;
+  const x0 = CH.l, x1 = w - CH.r, y0 = CH.t, y1 = h - CH.b;
+  return { x0, x1, y0, y1, X: (u) => x0 + u * (x1 - x0), Y: (a) => y0 + (90 - a) / 180 * (y1 - y0) };
+}
+function drawChart(D) {
+  const { ctx, w, h } = chartC;
+  if (!w) return;
+  ctx.clearRect(0, 0, w, h);
+  const G = chartGeom();
+  const daily = S.mode === "daily";
+  ctx.save();
+  ctx.font = `500 10.5px ${PAL.font}`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right";
+  for (const a of [-90, -45, 0, 45, 90]) {
+    const y = G.Y(a);
+    ctx.globalAlpha = a === 0 ? 0.5 : 0.12;
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(G.x0, y); ctx.lineTo(G.x1, y); ctx.stroke();
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = PAL.muted;
+    ctx.fillText(a === 0 ? "0°" : `${a > 0 ? "" : "−"}${Math.abs(a)}°`, G.x0 - 5, y);
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  if (daily) {
+    for (const t of [0, 6, 12, 18, 24]) ctx.fillText(pad2(t), G.X(t / 24), G.y1 + 5);
+  } else {
+    let acc = 0;
+    MONTHS.forEach((len, i) => { if (i % 3 === 0) ctx.fillText(`${i + 1}月`, G.X(acc / YEAR), G.y1 + 5); acc += len; });
+    ctx.textBaseline = "middle";
+    for (const ev of EVENTS) {
+      const x = G.X(ev.day / YEAR);
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = PAL.ink;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(x, G.y0); ctx.lineTo(x, G.y1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText(ev.name, x, G.y0 - 6);
+    }
+  }
+  ctx.restore();
+
+  const N = daily ? 240 : YEAR;
+  const series = (fn) => Array.from({ length: N + 1 }, (_, i) => ({ u: i / N, a: fn(i / N) }));
+  const line = (pts, color, width, alpha, dash = []) => {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(G.X(p.u), G.Y(p.a)) : ctx.moveTo(G.X(p.u), G.Y(p.a))));
+    ctx.stroke();
+    ctx.restore();
+  };
+  let main;
+  if (daily) {
+    if (S.showRefs) {
+      for (const r of REFS) if (S.refs[r.id]) line(series((u) => sunPos(S.lat, r.dec, u * 24).alt), PAL[r.id], 1.2, 0.6);
+    }
+    main = series((u) => sunPos(S.lat, D.dec, u * 24).alt);
+  } else {
+    line(series((u) => dayInfo(S.lat, declination(u * YEAR)).noonAlt), PAL.ink, 1, 0.35, [3, 3]);
+    main = series((u) => sunPos(S.lat, declination(u * YEAR), S.time).alt);
+  }
+  // 地平线以上部分填充
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(G.x0, G.y0 - 2, G.x1 - G.x0, G.Y(0) - G.y0 + 2);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(G.X(0), G.Y(0));
+  main.forEach((p) => ctx.lineTo(G.X(p.u), G.Y(p.a)));
+  ctx.lineTo(G.X(1), G.Y(0));
+  ctx.closePath();
+  ctx.fillStyle = rgba(PAL.sun, 0.18);
+  ctx.fill();
+  ctx.restore();
+  line(main, daily ? PAL.sun : PAL.annual, 2.2, 1);
+
+  const u = daily ? S.time / 24 : mod(S.day, YEAR) / YEAR;
+  const x = G.X(u), y = G.Y(D.sun.alt);
+  ctx.save();
+  ctx.strokeStyle = PAL.ink;
+  ctx.globalAlpha = 0.4;
+  ctx.beginPath(); ctx.moveTo(x, G.y0); ctx.lineTo(x, G.y1); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(x, y, 4.5, 0, TAU);
+  ctx.fillStyle = PAL.sun; ctx.fill();
+  ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+
+/* ================= ground panorama ================= */
+function drawGround(D) {
+  const { ctx, w, h } = groundC;
+  if (!w) return;
+  ctx.clearRect(0, 0, w, h);
+  const fs = clamp(w / 1000, 0.85, 1.1);
+  const top = 62, left = 46, right = w - 18, strip = 40;
+  const k = (h - top - strip - 8) / 112;     // 每度像素：上 90° 下 22°
+  const hy = top + 90 * k;
+  const cen = S.lat >= 0 ? 180 : 0;          // 视野中央朝向赤道方向
+  const U = (az) => mod(az - cen + 180, 360) / 360;
+  const X = (u) => left + u * (right - left);
+  const Y = (a) => hy - Math.max(a, -20) * k;
+  const sun = D.sun;
+
+  // 天空颜色随太阳高度变化
+  const day = smooth(-10, 8, sun.alt);
+  const sky = ctx.createLinearGradient(0, 0, 0, hy);
+  sky.addColorStop(0, mixHex("#060b17", "#2463b3", day));
+  sky.addColorStop(1, mixHex("#17223a", "#8cc0e8", day));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, hy);
+  const tw = clamp(1 - Math.abs(sun.alt + 2) / 12, 0, 1);
+  if (tw > 0) {
+    const sx = X(U(sun.az));
+    const glow = ctx.createRadialGradient(sx, hy, 0, sx, hy, (right - left) * 0.32);
+    glow.addColorStop(0, `rgba(255,150,70,${0.6 * tw})`);
+    glow.addColorStop(1, "rgba(255,150,70,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, hy);
+  }
+  const gr = ctx.createLinearGradient(0, hy, 0, h);
+  gr.addColorStop(0, mixHex("#1c271d", "#3b5236", day));
+  gr.addColorStop(1, "#0b110c");
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, hy, w, h - hy);
+
+  // 网格
+  ctx.save();
+  ctx.font = `500 ${11 * fs}px ${PAL.font}`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const a of [15, 30, 45, 60, 75, 90]) {
+    const y = Y(a);
+    ctx.strokeStyle = `rgba(255,255,255,${a % 30 === 0 ? 0.14 : 0.07})`;
+    if (show("grid")) { ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); }
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    ctx.fillText(`${a}°`, left - 7, y);
+  }
+  for (let az = 0; az < (show("grid") ? 360 : 0); az += 15) {
+    const x = X(U(az));
+    ctx.strokeStyle = `rgba(255,255,255,${az % 45 === 0 ? 0.12 : 0.05})`;
+    ctx.beginPath(); ctx.moveTo(x, top - 6); ctx.lineTo(x, hy); ctx.stroke();
+  }
+  ctx.restore();
+
+  // 轨迹：在全景左右边缘与地平线处插值切分
+  const pano = (samples, color, width, alpha, lowAlpha, dash = []) => {
+    const runs = [];
+    let cur = [samples[0]];
+    for (let i = 1; i < samples.length; i++) {
+      const a = samples[i - 1], b = samples[i];
+      if (Math.abs(b.u - a.u) > 0.5) {
+        const edge = b.u < a.u ? 1 : 0;
+        const bu = b.u + (edge ? 1 : -1);
+        const t = (edge - a.u) / (bu - a.u);
+        const alt = a.alt + (b.alt - a.alt) * t;
+        cur.push({ u: edge, alt });
+        runs.push(cur);
+        cur = [{ u: 1 - edge, alt }, b];
+        continue;
+      }
+      if ((a.alt < 0) !== (b.alt < 0)) {
+        const t = a.alt / (a.alt - b.alt);
+        const m = { u: a.u + (b.u - a.u) * t, alt: 0 };
+        cur.push(m);
+        runs.push(cur);
+        cur = [m, b];
+        continue;
+      }
+      cur.push(b);
+    }
+    runs.push(cur);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const run of runs) {
+      if (run.length < 2) continue;
+      const extreme = run.reduce((m, p) => (Math.abs(p.alt) > Math.abs(m) ? p.alt : m), 0);
+      const below = extreme < 0;
+      const path = () => {
+        ctx.beginPath();
+        run.forEach((p, i) => (i ? ctx.lineTo(X(p.u), Y(p.alt)) : ctx.moveTo(X(p.u), Y(p.alt))));
+      };
+      ctx.setLineDash(below ? [6, 6] : dash);
+      if (!below) {
+        path();
+        ctx.globalAlpha = 0.35 * alpha;
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = width + 3;
+        ctx.stroke();
+      }
+      path();
+      ctx.globalAlpha = below ? alpha * lowAlpha : alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  const toSamples = (list) => list.map((p) => ({ u: U(p.az), alt: p.alt }));
+  const daySamples = (dec) => toSamples(Array.from({ length: 289 }, (_, i) => sunPos(S.lat, dec, i / 12)));
+
+  const night = { equinox: "#5fe0d3", summer: "#ff9a78", winter: "#9dbdff" };
+  if (S.showRefs) for (const r of REFS) if (S.refs[r.id]) pano(daySamples(r.dec), night[r.id], 1.5, 0.75, 0.5);
+  if (S.mode === "annual") {
+    pano(toSamples(Array.from({ length: 366 }, (_, i) => sunPos(S.lat, declination(i), S.time))), "#cdb6ff", 2, 0.9, 0.5, [1, 5]);
+  }
+  pano(daySamples(D.dec), "#ffc34d", 3, 1, 0.55);
+
+  // 地平线
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.75)";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(left, hy); ctx.lineTo(right, hy); ctx.stroke();
+  ctx.restore();
+
+  // 整点
+  for (let t = 0; t < (show("hours") ? 24 : 0); t++) {
+    const p = sunPos(S.lat, D.dec, t);
+    if (p.alt < 0) continue;
+    const x = X(U(p.az)), y = Y(p.alt);
+    ctx.save();
+    ctx.fillStyle = "#ffc34d";
+    ctx.strokeStyle = "rgba(0,0,0,.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, t === 12 ? 4 : 2.8, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (t % 3 === 0) label(ctx, `${t}时`, x, y + 14 * fs, { size: 10.5 * fs, color: "rgba(255,255,255,.85)", bg: "#08101c", bgAlpha: 0.45, px: 4, py: 2 });
+  }
+
+  // 日出日落
+  if (D.info.mode === "normal") {
+    for (const [ev, name, color] of [[D.info.rise, "日出", "#5fe0d3"], [D.info.set, "日落", "#ff9a78"]]) {
+      const x = X(U(ev.az));
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x, hy, 5, 0, TAU); ctx.fill();
+      ctx.restore();
+      label(ctx, `${name} ${fmtClock(ev.t)}`, x, hy + 16 * fs, { size: 11.5 * fs, weight: 700, color, bg: "#08101c", bgAlpha: 0.75 });
+    }
+  }
+
+  // 太阳
+  const sx = X(U(sun.az)), sy = Y(sun.alt);
+  if (sun.alt > -4) {
+    const glow = ctx.createRadialGradient(sx, sy, 1, sx, sy, 60);
+    glow.addColorStop(0, "rgba(255,244,200,.95)");
+    glow.addColorStop(0.22, "rgba(255,196,80,.5)");
+    glow.addColorStop(1, "rgba(255,170,60,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sx, sy, 60, 0, TAU); ctx.fill();
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.arc(sx, sy, 11, 0, TAU);
+  ctx.fillStyle = isUp(sun.alt) ? "#ffd166" : "rgba(255,200,90,.3)";
+  ctx.fill();
+  ctx.strokeStyle = "#fff1c1";
+  ctx.lineWidth = 2;
+  if (!isUp(sun.alt)) ctx.setLineDash([3, 3]);
+  ctx.stroke();
+  ctx.restore();
+  const tag = `高度 ${fmtAngle(sun.alt)} · 方位 ${sun.az.toFixed(1)}°`;
+  const flip = sy < top + 40;
+  label(ctx, tag, clamp(sx, left + 90, right - 90), sy + (flip ? 30 : -28), { size: 12 * fs, weight: 700, color: "#ffe7a8", bg: "#08101c", bgAlpha: 0.72 });
+
+  // 方位带
+  const sy0 = h - strip;
+  ctx.save();
+  ctx.fillStyle = "rgba(3,7,6,.72)";
+  ctx.fillRect(0, sy0, w, strip);
+  ctx.restore();
+  const names = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+  for (let i = 0; i <= 8; i++) {
+    const az = mod(cen + 180 + i * 45, 360);
+    const u = i / 8;
+    const x = X(u);
+    const main = az % 90 === 0;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.4)";
+    ctx.beginPath(); ctx.moveTo(x, sy0); ctx.lineTo(x, sy0 + (main ? 8 : 5)); ctx.stroke();
+    ctx.restore();
+    label(ctx, names[az / 45], x, sy0 + strip / 2 + 3, {
+      size: (main ? 15 : 12) * fs,
+      weight: main ? 700 : 500,
+      color: main ? "#ffffff" : "rgba(255,255,255,.65)",
+      align: i === 0 ? "left" : i === 8 ? "right" : "center"
+    });
+  }
+}
+
+/* ================= UI sync ================= */
+function derive() {
+  const dec = declination(S.day);
+  return { dec, info: dayInfo(S.lat, dec), sun: sunPos(S.lat, dec, S.time) };
+}
+
+function trackFor(info) {
+  const N = "var(--night)", Dy = "var(--day)";
+  if (info.mode === "day" || (info.mode === "edge" && info.edgeDay)) return `linear-gradient(90deg, ${Dy}, ${Dy})`;
+  if (info.mode !== "normal") return `linear-gradient(90deg, ${N}, ${N})`;
+  const r = info.rise.t / 24, s = info.set.t / 24;
+  return `linear-gradient(90deg, ${N} 0%, ${N} ${tickPos(r - 0.008)}, ${Dy} ${tickPos(r + 0.008)}, ${Dy} ${tickPos(s - 0.008)}, ${N} ${tickPos(s + 0.008)}, ${N} 100%)`;
+}
+
+function updateUI(D) {
+  const { dec, info, sun } = D;
+  const above = isUp(sun.alt);
+  const az = azLabel(sun, info.pole);
+  const clock = fmtClock(S.time, true);
+  const dateEvt = fmtDateEvt(S.day);
+
+  // 画布浮层
+  setText(el.bState, above ? "地平线上" : "地平线下");
+  el.bState.classList.toggle("below", !above);
+  setText(el.bAlt, fmtAngle(sun.alt));
+  setText(el.bAz, az);
+  let row2;
+  if (info.mode === "normal") row2 = `日出 ${azName(info.rise.az)} · 日落 ${azName(info.set.az)} · 赤纬 ${fmtDec(dec)}`;
+  else if (info.mode === "day") row2 = `极昼，无日出日落 · 赤纬 ${fmtDec(dec)}`;
+  else if (info.mode === "night") row2 = `极夜，无日出日落 · 赤纬 ${fmtDec(dec)}`;
+  else if (info.mode === "pole-edge") row2 = `太阳沿地平线环行 · 赤纬 ${fmtDec(dec)}`;
+  else row2 = `太阳与地平线相切 · 赤纬 ${fmtDec(dec)}`;
+  setText(el.bRow2, row2);
+  const modeNote = S.mode === "daily"
+    ? "周日运动 · 地平线上实线，地平线下虚线，圆点为整点"
+    : `周年运动 · 点线为一年中每天 ${fmtClock(S.time)} 的太阳位置`;
+  setText(el.stageNote, locked ? `${modeNote} · 视角已锁定` : modeNote);
+  el.annualLegend.hidden = S.mode !== "annual";
+  el.hourLegend.hidden = !show("hours");
+  el.canvasWrap.classList.toggle("bare", !show("overlays"));
+  setText(el.auxBtn.querySelector("span"), auxOn ? "隐藏辅助线" : "显示辅助线");
+  const eye = auxOn ? EYE_OFF : EYE_ON;
+  if (el.auxBtn.dataset.icon !== String(auxOn)) { el.auxBtn.dataset.icon = String(auxOn); el.auxBtn.querySelector("svg").innerHTML = eye; }
+  el.auxAll.checked = auxOn;
+  el.auxItems.classList.toggle("off", !auxOn);
+  el.auxBoxes.forEach((c) => { c.checked = aux[c.dataset.aux]; c.disabled = !auxOn; });
+  el.keyItems.forEach((n) => { n.hidden = !S.showRefs || !S.refs[n.dataset.key]; });
+  el.refKey.hidden = !S.showRefs || !Object.values(S.refs).some(Boolean);
+
+  // 数据面板
+  setText(el.sideDate, `${dateEvt} · ${fmtLat(S.lat)} · ${clock}`);
+  setText(el.pill, info.label);
+  el.pill.classList.toggle("polar", info.polar);
+  setText(el.mAlt, fmtAngle(sun.alt));
+  setText(el.mAltSub, `${above ? "地平线上" : "地平线下"} · 赤纬 ${fmtDec(dec)}`);
+  setText(el.mAz, az);
+  setText(el.mAzSub, info.pole ? `${sun.az.toFixed(1)}° · 相对参考经线` : `方位角 ${sun.az.toFixed(1)}°`);
+  setText(el.chartTitle, S.mode === "daily" ? "太阳高度 · 一天内" : `太阳高度 · 一年内每天 ${fmtClock(S.time)}`);
+
+  if (info.mode === "normal") {
+    setText(el.riseVal, fmtClock(info.rise.t));
+    setText(el.setVal, fmtClock(info.set.t));
+    setText(el.riseNote, `${azName(info.rise.az)} · ${info.rise.az.toFixed(1)}°`);
+    setText(el.setNote, `${azName(info.set.az)} · ${info.set.az.toFixed(1)}°`);
+  } else {
+    const [v, n] = {
+      day: ["无日出", "太阳全天在地平线上"],
+      night: ["无日出", "太阳全天在地平线下"],
+      edge: ["相切", "太阳中心与地平线相切"],
+      "pole-edge": ["—", "太阳沿地平线环行"]
+    }[info.mode];
+    setText(el.riseVal, v);
+    setText(el.setVal, v === "无日出" ? "无日落" : v);
+    setText(el.riseNote, n);
+    setText(el.setNote, n);
+  }
+  if (info.mode === "edge") {
+    setText(el.lenVal, "相切");
+    setText(el.lenNote, info.edgeDay ? "子夜太阳与地平线相切" : "正午太阳与地平线相切");
+  } else if (info.mode === "pole-edge") {
+    setText(el.lenVal, "—");
+    setText(el.lenNote, "极昼极夜交替日");
+  } else {
+    setText(el.lenVal, fmtDur(info.len));
+    setText(el.lenNote, info.label);
+  }
+  setText(el.noonVal, fmtAngle(info.noonAlt));
+  setText(el.noonNote, info.noonDir);
+
+  let note;
+  if (info.mode === "day") note = `极昼：太阳全天位于地平线上，子夜太阳高度 ${fmtAngle(info.midAlt)}，正午太阳高度 ${fmtAngle(info.noonAlt)}。`;
+  else if (info.mode === "night") note = `极夜：太阳全天位于地平线下，正午太阳高度 ${fmtAngle(info.noonAlt)}。`;
+  else if (info.mode === "edge") note = info.edgeDay
+    ? "太阳在子夜与地平线相切，处于极昼边界。实际太阳圆面与大气折射会让可见边界略有不同。"
+    : "太阳在正午与地平线相切，处于极夜边界。实际太阳圆面与大气折射会让可见边界略有不同。";
+  else if (info.mode === "pole-edge") note = "极点的春分/秋分：太阳中心全天沿地平线环行，是极昼与极夜的转换日。";
+  else note = `太阳周日轨迹与天赤道平行，随日期改变赤纬。正午太阳位于${info.noonDir}，高度 ${fmtAngle(info.noonAlt)}；当前高度 ${fmtAngle(sun.alt)}。`;
+  if (info.pole) note += " 极点处所有水平方向都指向同一方向（北极点皆为南，南极点皆为北），方位角相对参考经线计。";
+  const noteHTML = `<strong>当前状态：</strong>${note}`;
+  if (el.note.innerHTML !== noteHTML) el.note.innerHTML = noteHTML;
+
+  // 控制面板
+  setText(el.timeOut, clock);
+  setText(el.dateOut, dateEvt);
+  setText(el.latOut, fmtLat(S.lat));
+  const tv = String(Math.round(S.time * 60));
+  if (el.timeRange.value !== tv) el.timeRange.value = tv;
+  if (el.gTime.value !== tv) el.gTime.value = tv;
+  const dv = String(mod(Math.round(S.day), YEAR));
+  if (el.dateRange.value !== dv) el.dateRange.value = dv;
+  if (Math.abs(Number(el.latRange.value) - S.lat) > 1e-6) el.latRange.value = String(S.lat);
+  el.timeRange.setAttribute("aria-valuetext", clock);
+  el.gTime.setAttribute("aria-valuetext", clock);
+  el.dateRange.setAttribute("aria-valuetext", dateEvt);
+  el.latRange.setAttribute("aria-valuetext", fmtLat(S.lat));
+  const tr = trackFor(info);
+  if (el.timeRange.dataset.tr !== tr) {
+    el.timeRange.dataset.tr = tr;
+    el.timeRange.style.setProperty("--tr", tr);
+    el.gTime.style.setProperty("--tr", tr);
+  }
+
+  const daily = S.mode === "daily";
+  setPressed(el.dailyBtn, daily);
+  setPressed(el.annualBtn, !daily);
+  el.timeBlk.classList.toggle("driver", daily);
+  el.dateBlk.classList.toggle("driver", !daily);
+  setText(el.tabTime, clock);
+  setText(el.tabDate, fmtDate(S.day));
+  setText(el.tabLat, fmtLat(S.lat));
+  el.tabs.forEach((b) => b.classList.toggle("driver", b.dataset.tab === (daily ? "time" : "date")));
+  const playText = S.playing ? "暂停" : daily ? "播放一天" : "播放一年";
+  const icon = S.playing ? "M3 1.5h3v11H3zM8 1.5h3v11H8z" : "M3 1.5v11l9-5.5z";
+  for (const b of [el.playBtn, el.gPlay]) {
+    setText(b.querySelector("span"), b === el.gPlay ? (S.playing ? "暂停" : "播放") : playText);
+    const path = b.querySelector("path");
+    if (path.getAttribute("d") !== icon) path.setAttribute("d", icon);
+  }
+  setText(el.speedBtn, `${SPEEDS[S.speed]}×`);
+  el.speedBtn.setAttribute("aria-label", `播放速度 ${SPEEDS[S.speed]} 倍`);
+
+  el.timePresets.forEach((b) => setPressed(b, circDist(S.time, Number(b.dataset.time), 24) < 0.5 / 60));
+  for (const [b, ev] of [[el.risePreset, info.rise], [el.setPreset, info.set]]) {
+    b.disabled = !ev;
+    setText(b.querySelector("small"), ev ? fmtClock(ev.t) : "—");
+    setPressed(b, !!ev && Math.abs(S.time - ev.t) < 0.5 / 60);
+  }
+  el.dayPresets.forEach((b) => setPressed(b, circDist(S.day, Number(b.dataset.day), YEAR) < 0.5));
+  el.latPresets.forEach((b) => setPressed(b, Math.abs(S.lat - Number(b.dataset.lat)) < 0.06));
+
+  el.refsToggle.checked = S.showRefs;
+  el.refs.classList.toggle("off", !S.showRefs);
+  el.refBoxes.forEach((c) => { c.disabled = !S.showRefs; c.checked = S.refs[c.dataset.ref]; });
+
+  // 地面视角
+  if (groundOpen) {
+    setText(el.gDate, dateEvt);
+    setText(el.gLat, fmtLat(S.lat));
+    setText(el.gSun, `${az} · ${fmtAngle(sun.alt)}`);
+    setText(el.gClock, clock);
+    setText(el.gStatus, info.mode === "edge" || info.mode === "pole-edge" ? `${info.label} · 太阳中心与地平线相切` : `${info.label} · 昼长 ${fmtDur(info.len)}`);
+    setText(el.gCenter, `视野中央为${S.lat >= 0 ? "正南" : "正北"} · 方位角从正北顺时针计`);
+  }
+}
+
+/* ================= render loop ================= */
+let raf = 0, lastTs = 0;
+function invalidate() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(ts) {
+  raf = 0;
+  if (S.playing) {
+    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.1) : 0;
+    lastTs = ts;
+    const k = SPEEDS[S.speed];
+    if (S.mode === "daily") S.time = mod(S.time + dt * DAILY_RATE * k, 24);
+    else S.day = mod(S.day + dt * ANNUAL_RATE * k, YEAR);
+  }
+  const D = derive();
+  updateUI(D);
+  if (fit(skyC)) drawSky(D);
+  if (sideOpen && fit(chartC)) drawChart(D);
+  if (groundOpen && fit(groundC)) drawGround(D);
+  if (S.playing) raf = requestAnimationFrame(frame);
+}
+
+/* ================= actions ================= */
+function pause() { S.playing = false; }
+function setPlaying(on) { S.playing = on; lastTs = 0; invalidate(); }
+function setTime(h) { S.time = clamp(h, 0, 24); pause(); invalidate(); }
+function setDay(d) { S.day = mod(d, YEAR); pause(); invalidate(); }
+function setLat(v) { S.lat = clamp(v, -90, 90); pause(); invalidate(); }
+function setMode(m) { if (S.mode === m) return; S.mode = m; pause(); setTab(m === "daily" ? "time" : "date"); invalidate(); }
+// 手机上的参数标签页（桌面端标签栏隐藏，不影响布局）
+function setTab(t) {
+  el.deck.dataset.tab = t;
+  el.tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+}
+
+// 拖动时间时吸附到关键时刻（整 6 小时与当天日出日落）
+function snapTime(h) {
+  const info = dayInfo(S.lat, declination(S.day));
+  const targets = [0, 6, 12, 18, 24];
+  if (info.mode === "normal") targets.push(info.rise.t, info.set.t);
+  let best = null, bestD = 4 / 60;
+  for (const t of targets) { const d = Math.abs(h - t); if (d <= bestD) { best = t; bestD = d; } }
+  return best ?? Math.round(h * 60) / 60;
+}
+
+function resetCamera() { Object.assign(cam, CAM0); invalidate(); }
+function zoom(delta) { if (locked) return; cam.dist = clamp(cam.dist + delta, ZOOM_MIN, ZOOM_MAX); invalidate(); }
+function setLocked(v) {
+  locked = v;
+  setPressed(el.lockBtn, v);
+  setText(el.lockBtn, v ? "解除锁定" : "复位并锁定");
+  el.zoomIn.disabled = el.zoomOut.disabled = v;
+  el.sky.classList.toggle("locked", v);
+  if (v) ptr.map.clear();
+  invalidate();
+}
+function resetAll() {
+  pause();
+  setTab("time");
+  Object.assign(S, { day: DEFAULTS.day, lat: DEFAULTS.lat, time: DEFAULTS.time, mode: DEFAULTS.mode, speed: DEFAULTS.speed, showRefs: DEFAULTS.showRefs });
+  S.refs = { equinox: true, summer: true, winter: true };
+  resetCamera();
+}
+function setSide(open) {
+  sideOpen = open;
+  el.work.classList.toggle("collapsed", !open);
+  setPressed(el.sideBtn, open);
+  invalidate();
+}
+
+/* ================= events ================= */
+const ptr = { map: new Map(), lx: 0, ly: 0, pinch: 0 };
+const pinchDist = () => {
+  const p = [...ptr.map.values()];
+  return p.length < 2 ? 0 : Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+};
+el.sky.addEventListener("pointerdown", (e) => {
+  if (locked) return;
+  el.sky.setPointerCapture(e.pointerId);
+  ptr.map.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  ptr.lx = e.clientX; ptr.ly = e.clientY;
+  ptr.pinch = pinchDist();
+});
+el.sky.addEventListener("pointermove", (e) => {
+  if (locked || !ptr.map.has(e.pointerId)) return;
+  ptr.map.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptr.map.size >= 2) {
+    const d = pinchDist();
+    if (ptr.pinch > 0 && d > 0) { cam.dist = clamp(cam.dist * ptr.pinch / d, ZOOM_MIN, ZOOM_MAX); invalidate(); }
+    ptr.pinch = d;
+    return;
+  }
+  cam.yaw += (e.clientX - ptr.lx) * 0.008;
+  cam.pitch = clamp(cam.pitch + (e.clientY - ptr.ly) * 0.006, 4 * DEG, 85 * DEG);
+  ptr.lx = e.clientX; ptr.ly = e.clientY;
+  invalidate();
+});
+const endPtr = (e) => {
+  ptr.map.delete(e.pointerId);
+  ptr.pinch = pinchDist();
+  const rest = [...ptr.map.values()];
+  if (rest.length === 1) { ptr.lx = rest[0].x; ptr.ly = rest[0].y; }
+};
+el.sky.addEventListener("pointerup", endPtr);
+el.sky.addEventListener("pointercancel", endPtr);
+el.sky.addEventListener("dblclick", () => { if (!locked) resetCamera(); });
+el.sky.addEventListener("wheel", (e) => {
+  if (locked) return;            // 锁定时让页面正常滚动
+  e.preventDefault();
+  zoom(e.deltaY * (e.deltaMode === 1 ? 16 : 1) * 0.0016);
+}, { passive: false });
+
+// 曲线图：点击或拖动直接设定时间 / 日期
+let chartDrag = false;
+function chartPick(e) {
+  const r = el.chart.getBoundingClientRect();
+  const G = chartGeom();
+  const u = clamp((e.clientX - r.left - G.x0) / (G.x1 - G.x0), 0, 1);
+  if (S.mode === "daily") setTime(snapTime(u * 24));
+  else setDay(Math.round(u * YEAR) % YEAR);
+}
+el.chart.addEventListener("pointerdown", (e) => { chartDrag = true; el.chart.setPointerCapture(e.pointerId); chartPick(e); });
+el.chart.addEventListener("pointermove", (e) => { if (chartDrag) chartPick(e); });
+el.chart.addEventListener("pointerup", () => { chartDrag = false; });
+el.chart.addEventListener("pointercancel", () => { chartDrag = false; });
+
+for (const r of [el.timeRange, el.gTime]) r.addEventListener("input", () => setTime(snapTime(Number(r.value) / 60)));
+el.dateRange.addEventListener("input", () => setDay(Number(el.dateRange.value)));
+el.latRange.addEventListener("input", () => setLat(Number(el.latRange.value)));
+el.timePresets.forEach((b) => b.addEventListener("click", () => setTime(Number(b.dataset.time))));
+el.risePreset.addEventListener("click", () => { const i = derive().info; if (i.rise) setTime(i.rise.t); });
+el.setPreset.addEventListener("click", () => { const i = derive().info; if (i.set) setTime(i.set.t); });
+el.dayPresets.forEach((b) => b.addEventListener("click", () => setDay(Number(b.dataset.day))));
+el.latPresets.forEach((b) => b.addEventListener("click", () => setLat(Number(b.dataset.lat))));
+
+el.tabs.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+el.dailyBtn.addEventListener("click", () => setMode("daily"));
+el.annualBtn.addEventListener("click", () => setMode("annual"));
+el.playBtn.addEventListener("click", () => setPlaying(!S.playing));
+el.gPlay.addEventListener("click", () => setPlaying(!S.playing));
+el.speedBtn.addEventListener("click", () => { S.speed = (S.speed + 1) % SPEEDS.length; invalidate(); });
+
+el.refsToggle.addEventListener("change", () => { S.showRefs = el.refsToggle.checked; invalidate(); });
+el.refBoxes.forEach((c) => c.addEventListener("change", () => { S.refs[c.dataset.ref] = c.checked; invalidate(); }));
+
+el.sideBtn.addEventListener("click", () => setSide(!sideOpen));
+el.groundBtn.addEventListener("click", () => { groundOpen = true; el.groundDlg.showModal(); invalidate(); });
+el.groundClose.addEventListener("click", () => el.groundDlg.close());
+el.groundDlg.addEventListener("close", () => { groundOpen = el.groundDlg.open; });
+el.groundDlg.addEventListener("click", (e) => { if (e.target === el.groundDlg) el.groundDlg.close(); });
+
+if (!document.documentElement.requestFullscreen) el.fsBtn.hidden = true;
+el.fsBtn.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+});
+document.addEventListener("fullscreenchange", () => {
+  setText(el.fsBtn, document.fullscreenElement ? "退出全屏" : "全屏");
+  invalidate();
+});
+el.resetBtn.addEventListener("click", resetAll);
+
+function setAuxOn(v) { auxOn = v; savePrefs(); invalidate(); }
+function setMenu(open) {
+  el.auxMenu.hidden = !open;
+  el.auxMenuBtn.setAttribute("aria-expanded", String(open));
+}
+el.auxBtn.addEventListener("click", () => setAuxOn(!auxOn));
+el.auxMenuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(el.auxMenu.hidden); });
+el.auxAll.addEventListener("change", () => setAuxOn(el.auxAll.checked));
+el.auxBoxes.forEach((c) => c.addEventListener("change", () => { aux[c.dataset.aux] = c.checked; savePrefs(); invalidate(); }));
+document.addEventListener("pointerdown", (e) => {
+  if (!el.auxMenu.hidden && !el.auxMenu.contains(e.target) && !el.auxMenuBtn.contains(e.target)) setMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !el.auxMenu.hidden) { setMenu(false); el.auxMenuBtn.focus(); }
+});
+
+function applyTheme() {
+  const root = document.documentElement;
+  if (theme === "auto") {
+    if (hostTheme) root.setAttribute("data-theme", hostTheme); else root.removeAttribute("data-theme");
+  } else if (root.getAttribute("data-theme") !== theme) {
+    root.setAttribute("data-theme", theme);
+  }
+  el.themeBtn.querySelector("svg").innerHTML = THEME_ICON[theme];
+  setText(el.themeBtn.querySelector("span"), THEME_TEXT[theme]);
+  el.themeBtn.title = `主题：${theme === "auto" ? "跟随系统" : THEME_TEXT[theme]}（点击切换）`;
+  el.themeBtn.setAttribute("aria-label", el.themeBtn.title);
+  readPalette();
+  invalidate();
+}
+el.themeBtn.addEventListener("click", () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  savePrefs();
+  applyTheme();
+});
+el.lockBtn.addEventListener("click", () => { if (locked) setLocked(false); else { resetCamera(); setLocked(true); } });
+el.zoomOut.addEventListener("click", () => zoom(0.24));
+el.zoomIn.addEventListener("click", () => zoom(-0.24));
+
+// 键盘：空格播放/暂停；←/→ 调整驱动量（Shift 加大步长）
+window.addEventListener("keydown", (e) => {
+  const tag = e.target.tagName;
+  const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  if ((e.key === "h" || e.key === "H") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    setAuxOn(!auxOn);
+    return;
+  }
+  if (e.code === "Space" && !typing && tag !== "BUTTON" && tag !== "SUMMARY") {
+    e.preventDefault();
+    setPlaying(!S.playing);
+    return;
+  }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !typing) {
+    e.preventDefault();
+    const dir = e.key === "ArrowRight" ? 1 : -1;
+    if (S.mode === "daily") setTime(mod(S.time + dir * (e.shiftKey ? 15 : 1) / 60, 24));
+    else setDay(S.day + dir * (e.shiftKey ? 7 : 1));
+  }
+});
+
+const resizer = new ResizeObserver(() => invalidate());
+[el.sky, el.chart, el.ground].forEach((n) => resizer.observe(n));
+// 宿主页面改动 data-theme 时：自动模式下跟随，手动模式下记住宿主值并保持手动选择
+const themeWatch = new MutationObserver(() => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  if (theme === "auto") hostTheme = cur;
+  else if (cur !== theme) { hostTheme = cur; document.documentElement.setAttribute("data-theme", theme); }
+  readPalette();
+  invalidate();
+});
+themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { readPalette(); invalidate(); });
+document.fonts?.ready.then(invalidate);
+
+loadPrefs();
+applyTheme();
+setLocked(false);
+setSide(true);
+invalidate();
+}
+</script>
+</body>
+</html>

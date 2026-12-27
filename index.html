@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地理手记 · 自然地理互动实验室</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 39%,#fff 32%,#f5f6f8);color:#202226;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+button,a{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button{background:none;border:0;padding:0}
+header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 5vw;height:100px}
+h1,header button{display:flex;align-items:center;gap:11px}
+h1{font-size:19px;font-weight:600;letter-spacing:1px}
+header button{font-size:14px;gap:7px;color:#565960;padding:10px 0}
+main{display:grid;grid-template-columns:repeat(4,1fr);width:min(90vw,1220px);margin:auto;gap:40px 0;padding:36px 0}
+.topic{display:grid;justify-items:center;font-size:clamp(17px,1.45vw,22px);font-weight:500;letter-spacing:.05em;border-radius:24px}
+small{font:12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.05em;color:#797e86;margin-top:8px}
+.orb{width:min(15vw,208px);aspect-ratio:1;position:relative;display:block;margin-bottom:35px;isolation:isolate}
+
+.sun{--tone:255 162 18;--pos:3.45% 2.8%}
+.plates{--tone:184 89 35;--pos:96.2% 2.8%}
+.ocean{--tone:2 164 226;--pos:3.45% 95.5%}
+.front{--tone:108 134 242;--pos:96.3% 95.5%}
+.orb:before,.orb:after,.glass,.glass:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.orb:before,.orb:after{transition:transform .5s,opacity .5s;z-index:-1}
+.orb:before{inset:92% 10% -6%;background:radial-gradient(ellipse,rgb(var(--tone)/.55),transparent 70%);filter:blur(6px)}
+.orb:after{inset:98% 28% -1%;background:rgb(var(--tone)/.42);box-shadow:0 1px 5px #12172855;filter:blur(4px)}
+.glass{inset:0;background:url(orbs.png) var(--pos)/217.7% 217.7%;box-shadow:inset -5px -9px 18px #2c254218,inset 2px 3px 7px #ffffff55,0 8px 28px rgb(var(--tone)/.09);transition:transform .55s cubic-bezier(.22,.85,.25,1)}
+.glass:after{inset:0;background:radial-gradient(ellipse 38% 35% at var(--x,30%) var(--y,22%),#ffffff85,transparent),radial-gradient(circle at 46% 42%,transparent 55%,#ffffff44 68%,transparent 70%);opacity:.15;transition:opacity .4s}
+.orb b{position:absolute;bottom:18%;left:50%;display:flex;align-items:center;white-space:nowrap;transform:translate(-50%,10px);opacity:0;border-radius:32px;padding:10px 16px;background:#ffffff70;border:1px solid #ffffffa6;box-shadow:0 4px 16px #1024401c,inset 0 1px 3px #ffffff90;-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);font-size:14px;font-weight:500;transition:.32s}
+@media(hover:hover){
+.topic:not(.selected):hover .glass{transform:translateY(-12px) scale(1.06)}
+.topic:hover .glass:after{opacity:.85}
+.topic:hover .orb:before,.topic:hover .orb:after{transform:scale(.76);opacity:.5}
+.topic:hover b{opacity:1;transform:translate(-50%,0)}
+}
+.topic:focus-visible b{opacity:1;transform:translate(-50%,0)}
+.selected .orb{visibility:hidden}
+.topic:active .glass{transform:scale(.97)}
+footer{color:#83878d;font-size:11px;letter-spacing:1.6px;justify-content:center;gap:18px}
+footer:before,footer:after{content:"";width:44px;height:1px;background:#d5d7da}
+
+dialog{position:fixed;inset:0;border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:inherit;overflow:hidden}
+dialog[open]{display:grid;place-items:center}
+dialog::backdrop{background:transparent}
+.veil{position:absolute;inset:0;background:#e6ebf275;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .38s}
+.veil.preview{background:#f7f8fa;-webkit-backdrop-filter:none;backdrop-filter:none}
+.preview iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+.preview:after{content:"";position:absolute;inset:0;background:rgba(246,249,253,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .28s}
+.leaving .preview:after,.leaving .panel{opacity:0;transition:opacity .25s}
+.panel{position:relative;max-height:94%;overflow:auto;border:1px solid white;border-radius:36px;padding:40px 36px 34px;text-align:center;width:min(432px,92vw);background:linear-gradient(145deg,#ffffffef,#ffffffbb);box-shadow:0 30px 90px #1a30431c,inset 0 1px 4px white;opacity:0;transition:opacity .32s}
+.visible .veil,.visible .panel{opacity:1;transform:none}
+.visible .panel{transition-delay:.08s}
+.copy{opacity:0;transform:translateY(9px);transition:.2s}
+.visible .copy{opacity:1;transform:none;transition:.38s .19s}
+dialog .orb{margin:0 auto 26px;width:min(132px,22vh)}
+.flight{position:fixed;pointer-events:none;aspect-ratio:1}
+#close{position:absolute;right:17px;top:17px;background:#192d4010;border-radius:50%;width:34px;height:34px;font-size:22px;color:#656971}
+h2{font-size:24px;margin:0;letter-spacing:.02em}
+p{font-size:15px;line-height:1.85;color:#54585e;text-align:left;margin:18px 0 0}
+#enter{display:inline-block;background:#222428;color:white;padding:13px 26px;border-radius:28px;margin-top:26px;font-size:15px;transition:.25s}
+#enter:hover{transform:translateY(-2px);box-shadow:0 6px 14px #18263424}
+body{transition:opacity .25s}
+
+[hidden]{display:none!important}
+@media(max-width:740px){
+header,footer{height:74px;margin:0 6vw}
+main{grid-template-columns:repeat(2,1fr);gap:48px 0;padding:22px 0;width:94vw}
+.orb{width:min(33vw,160px);margin-bottom:20px}
+.topic{font-size:16px}small{font-size:11px}
+}
+.preview + .panel{
+ display:flex;flex-direction:column;align-items:center;
+ background:linear-gradient(145deg,#ffffffef,#f8faffdf);
+ -webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+}
+.preview + .panel .orb{flex:none;margin-top:auto}
+.preview + .panel .copy{max-width:395px;margin-bottom:auto}
+@media(min-width:741px){
+ .preview + .panel{
+  justify-self:end;width:33.333333%;height:100%;max-height:100%;
+  border:0;border-left:1px solid white;border-radius:0;
+  padding:68px clamp(20px,3.1vw,72px) 52px;
+  box-shadow:-12px 0 48px #1a304315;
+ }
+ .preview + .panel h2{font-size:clamp(19px,1.9vw,30px)}
+ .preview + .panel p{font-size:clamp(15px,1.22vw,18px);line-height:1.95}
+ .preview + .panel .orb{width:min(11vw,19vh,168px);margin-bottom:34px}
+ .preview + .panel #close{top:24px;right:24px}
+ .preview + .panel #enter{margin-top:32px;padding:14px 32px}
+}
+@media(max-width:740px){
+ .preview + .panel{align-self:end;width:100%;max-height:84%;border-radius:30px 30px 0 0;padding:26px 26px max(28px,env(safe-area-inset-bottom))}
+ .preview + .panel .orb{width:84px;margin-bottom:18px}
+ .preview + .panel h2{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){*,:before,:after{transition:none!important}}
+</style>
+<header>
+<h1><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45"><g transform="rotate(28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="7" ry="14"/><path d="M2 16h28M4 9Q16 13 28 9M4 23Q16 19 28 23"/></g></svg>地理手记</h1>
+<button id="about"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5M10 5.5v1.8"/></svg>关于本站</button>
+</header>
+<main aria-label="地理专题"></main>
+<footer>GEOGRAPHY NOTES</footer>
+<dialog aria-labelledby="title">
+<div class="veil"></div>
+<section class="panel">
+<button aria-label="关闭" id="close">×</button>
+<div id="art"></div>
+<div class="copy"><h2 id="title"></h2><p></p><a id="enter">开始使用　→</a></div>
+</section>
+</dialog>
+<script>
+const topics=[
+['sun','太阳视运动','Solar Motion','太阳天球视运动模型','同一地点，夏至和冬至的太阳分别从哪里升起？把纬度设为北纬 40°，切换日期并播放一天，再从地面视角比较日出方位和正午太阳高度。'],
+['plates','板块边界','Plate Boundaries','世界板块边界速记','为什么有的地方隆起山脉，有的地方裂开海洋？在地图上对照喜马拉雅山脉和红海，看看两侧板块的运动方向，再用地貌判断边界类型。'],
+['ocean','世界洋流','Ocean Currents','世界洋流速记','沿着北太平洋的洋流走一圈，看看海水在哪一侧向高纬流动，在哪一侧返回低纬。切换到大西洋，比较两个大洋的寒暖流分布。'],
+['front','锋面三视图','Weather Fronts','锋面三视图转换','天气图上的一条锋线，放到立体空间里是什么样子？选中冷锋，从俯视图转到立体图，再沿 AB 线切出剖面，观察冷暖气团的位置。']
+]
+const $=s=>document.querySelector(s), box=$('dialog')
+const art=$('#art'), panel=$('.panel'), reduced=matchMedia('(prefers-reduced-motion:reduce)')
+let origin, flying, closing=false
+function fly(back,from){
+ const target=back?origin.querySelector('.glass'):art
+ const end=target.getBoundingClientRect()
+ const ghost=document.createElement('div')
+ ghost.className='flight '+art.classList[1]
+ ghost.innerHTML='<span class="glass"></span>'
+ Object.assign(ghost.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px'})
+ box.append(ghost)
+ const dx=from.left-end.left+(from.width-end.width)/2
+ const dy=from.top-end.top+(from.height-end.height)/2
+ const motion=ghost.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/end.width+')'},{transform:'none'}],
+ {duration:back?390:530,easing:'cubic-bezier(.22,.8,.22,1)'})
+ flying=ghost
+ motion.onfinish=()=>{ghost.remove();if(flying===ghost){flying=null;art.style.visibility=''}}
+}
+function show([id,,,title,desc],button){
+ if(box.open)return
+ origin=button
+ const start=origin?.querySelector('.glass').getBoundingClientRect()
+ art.className=id?'orb '+id:''
+ art.innerHTML=id?'<span class="glass"></span>':''
+ $('#title').textContent=title
+ $('p').textContent=desc
+ $('#enter').hidden=!id
+ if(id){
+  const frame=document.createElement('iframe')
+  frame.src=$('#enter').href='tools/'+id+'.html'
+  frame.inert=true
+  frame.tabIndex=-1
+  frame.setAttribute('aria-hidden','true')
+  frame.title=title+'预览'
+  $('.veil').classList.add('preview')
+  $('.veil').replaceChildren(frame)
+ }
+ box.showModal()
+ panel.scrollTop=0
+ box.offsetWidth
+ box.classList.add('visible')
+ if(origin&&!reduced.matches){
+  origin.classList.add('selected')
+  art.style.visibility='hidden'
+  fly(false,start)
+ }
+}
+function reset(){
+ flying?.remove();flying=null
+ art.style.visibility=''
+ origin?.classList.remove('selected')
+ box.classList.remove('visible')
+ box.close()
+ $('.veil').replaceChildren()
+ $('.veil').classList.remove('preview')
+ closing=false
+}
+function dismiss(){
+ if(closing)return
+ closing=true
+ if(reduced.matches)return reset()
+ if(origin){
+  const start=(flying||art).getBoundingClientRect()
+  flying?.remove()
+  art.style.visibility='hidden'
+  fly(true,start)
+ }
+ box.classList.remove('visible')
+ setTimeout(reset,400)
+}
+for(const t of topics){
+ const b=document.createElement('button')
+ b.className='topic'
+ b.innerHTML='<span class="orb '+t[0]+'"><span class="glass"></span><b aria-hidden="true">查看简介 →</b></span>'+t[1]+'<small>'+t[2]+'</small>'
+ b.onclick=()=>show(t,b)
+ b.onpointermove=e=>{
+  if(reduced.matches)return
+  const g=b.querySelector('.glass'),r=g.getBoundingClientRect()
+  g.style.setProperty('--x',24+42*(e.clientX-r.left)/r.width+'%')
+  g.style.setProperty('--y',12+40*(e.clientY-r.top)/r.height+'%')
+ }
+ $('main').append(b)
+}
+$('#about').onclick=()=>show([null,,,'关于地理手记','作为一个空间想象能力较弱的文科生，我常常望着地理老师天马行空的画图板书出神，要费好大力气才能理解其中奥义。于是，我制作了这份地理手记，让难懂的太阳视运动、自然地图以及锋面的视图变化都动起来。'])
+$('#close').onclick=dismiss
+$('.veil').onclick=dismiss
+box.oncancel=e=>{e.preventDefault();dismiss()}
+$('#enter').onclick=e=>{
+ if(reduced.matches||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ const url=e.currentTarget.href
+ if(closing)return
+ closing=true
+ document.body.classList.add('leaving')
+ setTimeout(()=>location.href=url,285)
+}
+window.onpageshow=()=>{document.body.classList.remove('leaving');reset()}
+</script>
+</html>

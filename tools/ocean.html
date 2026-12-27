@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界洋流速记</title>
+<meta name="claude:search" content="面向高中地理的世界主要洋流速记工具：可缩放的洋流分布图，红色为暖流、蓝色为寒流，点击箭头在侧边数据面板查看流向、成因与影响。按四条分布规律或按成因筛选，可隐藏名称自测，并有看图选名称、选成因的测验。下方附理想模式图、口诀、三类成因图解和渔场、沙漠等影响总结，支持浅色/深色主题与手机竖屏。">
+<script>window.__hostTheme=document.documentElement.getAttribute("data-theme");try{var t=JSON.parse(localStorage.getItem("ocean-prefs")||"{}").theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root {
+  color-scheme: light;
+  --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", system-ui, sans-serif;
+  --bg: #eef0ec; --panel: #ffffff; --panel-2: #f6f7f4; --stage: #fbfbf9;
+  --ink: #162027; --muted: #5a666e;
+  --line: rgba(22,32,39,.11); --line-2: rgba(22,32,39,.2);
+  --sun: #f0950f; --sun-ink: #a85a00; --sun-soft: rgba(240,149,15,.13);
+  --warm: #d9472b; --warm-soft: rgba(217,71,43,.12);
+  --cold: #2c69d6; --cold-soft: rgba(44,105,214,.12);
+  --mon: #7a4fd0; --mon-soft: rgba(122,79,208,.12);
+  --gray: #8f9ba2; --ok: #0c8b80;
+  --sea: #dbe9ef; --sea-2: #cfe2ea; --land: #f6f4ee; --coast: #bfb8a6;
+  --grid: rgba(22,32,39,.16); --halo: rgba(251,251,249,.9);
+  --sel: #162027; --sel-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(22,32,39,.05), 0 10px 30px rgba(22,32,39,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0e13; --panel: #121820; --panel-2: #0e141a; --stage: #0d1319;
+    --ink: #e6ebee; --muted: #93a0a8;
+    --line: rgba(230,235,238,.1); --line-2: rgba(230,235,238,.2);
+    --sun: #ffb53b; --sun-ink: #ffc966; --sun-soft: rgba(255,181,59,.13);
+    --warm: #ff8a66; --warm-soft: rgba(255,138,102,.14);
+    --cold: #86aefc; --cold-soft: rgba(134,174,252,.14);
+    --mon: #b99cff; --mon-soft: rgba(185,156,255,.14);
+    --gray: #5d6b74; --ok: #4cc9bd;
+    --sea: #0f1c26; --sea-2: #132430; --land: #1b252d; --coast: #34434d;
+    --grid: rgba(230,235,238,.12); --halo: rgba(13,19,25,.88);
+    --sel: #e6ebee; --sel-ink: #0a0e13;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e13; --panel: #121820; --panel-2: #0e141a; --stage: #0d1319;
+  --ink: #e6ebee; --muted: #93a0a8;
+  --line: rgba(230,235,238,.1); --line-2: rgba(230,235,238,.2);
+  --sun: #ffb53b; --sun-ink: #ffc966; --sun-soft: rgba(255,181,59,.13);
+  --warm: #ff8a66; --warm-soft: rgba(255,138,102,.14);
+  --cold: #86aefc; --cold-soft: rgba(134,174,252,.14);
+  --mon: #b99cff; --mon-soft: rgba(185,156,255,.14);
+  --gray: #5d6b74; --ok: #4cc9bd;
+  --sea: #0f1c26; --sea-2: #132430; --land: #1b252d; --coast: #34434d;
+  --grid: rgba(230,235,238,.12); --halo: rgba(13,19,25,.88);
+  --sel: #e6ebee; --sel-ink: #0a0e13;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px rgba(0,0,0,.35);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--panel); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: default; }
+button[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
+:focus-visible { outline: 2.5px solid var(--sun); outline-offset: 2px; }
+
+/* ---------- frame ---------- */
+.app { height: 100vh; height: 100dvh; min-height: 640px; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.top { display: flex; align-items: center; gap: 16px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.mark { flex: none; width: 38px; height: 38px; }
+.brand h1 { font-size: 21px; line-height: 1.15; font-weight: 700; letter-spacing: .01em; }
+.brand p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.theme-btn svg { width: 16px; height: 16px; flex: none; }
+
+.work { min-height: 0; display: grid; grid-template-columns: minmax(0,1fr) 360px; gap: 14px; padding: 14px 18px; }
+.work.collapsed { grid-template-columns: minmax(0,1fr); }
+.work.collapsed .side { display: none; }
+
+/* ---------- stage ---------- */
+.stage { position: relative; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--stage); box-shadow: var(--shadow); }
+.stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 9px 10px 9px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.stage-head h2 { font-size: 16px; font-weight: 700; }
+.stage-head p { color: var(--muted); font-size: 13px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px; padding: 3px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+.seg button { min-height: 34px; padding: 4px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); }
+.mapwrap { position: relative; min-height: 0; background: var(--sea); display: grid; place-items: center; overflow: hidden; }
+#map { display: block; width: 100%; height: 100%; }
+
+.chip { position: absolute; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 13px; pointer-events: none; }
+.badge { top: 12px; left: 12px; max-width: calc(100% - 24px); line-height: 1.55; }
+.badge .state { font-weight: 700; color: var(--ink); }
+.badge .row2 { color: var(--muted); }
+.badge b { font-weight: 700; }
+.legend { left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; max-width: calc(100% - 24px); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { display: inline-block; width: 22px; border-top: 3px dashed currentColor; }
+.legend .lw { color: var(--warm); } .legend .lc { color: var(--cold); } .legend .lm { color: var(--mon); }
+.legend .lf i { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--sun); }
+.legend .hint { opacity: .85; }
+
+/* map svg */
+.ocean { fill: var(--sea); }
+.land { fill: var(--land); stroke: var(--coast); stroke-width: 1.1; stroke-linejoin: round; }
+.gl { stroke: var(--grid); stroke-dasharray: 5 7; stroke-width: 1.1; }
+.gl.eq { stroke-dasharray: none; }
+.gt { fill: var(--muted); font-size: 14px; font-family: var(--font); }
+.on1 { fill: var(--ink); opacity: .09; font-size: 40px; font-weight: 700; text-anchor: middle; letter-spacing: .4em; font-family: var(--font); }
+.cur { cursor: pointer; transition: opacity .25s; outline: none; }
+.cur.dim { opacity: .08; }
+.cur.mute { opacity: .32; }
+.hit { stroke: transparent; stroke-width: 26; fill: none; }
+.ln { fill: none; stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 15 9; animation: flow 1.4s linear infinite; }
+.cur:hover .ln, .cur:focus-visible .ln { stroke-width: 6; }
+.sel .ln { stroke-width: 7; stroke-dasharray: none; }
+.w .ln { stroke: var(--warm); } .c .ln { stroke: var(--cold); } .m .ln { stroke: var(--mon); } .g .ln { stroke: var(--gray); } .h .ln { stroke: var(--sun); stroke-width: 7; }
+.mk-w { fill: var(--warm); } .mk-c { fill: var(--cold); } .mk-m { fill: var(--mon); } .mk-g { fill: var(--gray); } .mk-h { fill: var(--sun); }
+.lb { font-size: 16px; font-weight: 700; font-family: var(--font); paint-order: stroke; stroke: var(--halo); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+.w .lb { fill: var(--warm); } .c .lb { fill: var(--cold); } .m .lb { fill: var(--mon); }
+.nonames .lb { display: none; }
+.nonames .sel .lb { display: inline; }
+.fz circle { fill: var(--sun); stroke: var(--halo); stroke-width: 3; }
+.fz text { font-size: 14px; font-weight: 500; font-family: var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; }
+.quiz .fz { display: none; }
+#map.small .lb { font-size: 25px; stroke-width: 7px; }
+#map.small .fz text { font-size: 21px; stroke-width: 6px; }
+#map.small .fz circle { r: 11; }
+#map.small .ln { stroke-width: 7; }
+#map.small .sel .ln, #map.small .h .ln { stroke-width: 11; }
+#map.small .hit { stroke-width: 46; }
+#map.small .gt { font-size: 22px; }
+#map.small .on1 { font-size: 64px; }
+#map.small.z-all .lb, #map.small.z-all .fz text { display: none; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+/* ---------- side ---------- */
+.side { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
+.side > * + * { border-top: 1px solid var(--line); }
+.side-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; }
+.side-head h2 { font-size: 19px; font-weight: 700; line-height: 1.25; }
+.side-head h2.w { color: var(--warm); } .side-head h2.c { color: var(--cold); } .side-head h2.m { color: var(--mon); }
+.side-head p { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.pill { flex: none; padding: 4px 10px; border-radius: 99px; background: var(--sun-soft); color: var(--sun-ink); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.pill.w { background: var(--warm-soft); color: var(--warm); } .pill.c { background: var(--cold-soft); color: var(--cold); } .pill.m { background: var(--mon-soft); color: var(--mon); }
+.lbl { display: block; color: var(--muted); font-size: 13px; }
+.metrics { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.metrics > div { padding: 12px 16px 14px; }
+.metrics > div + div { border-left: 1px solid var(--line); }
+.big { display: block; margin-top: 2px; font-size: 30px; line-height: 1.15; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.big.w { color: var(--warm); } .big.c { color: var(--cold); } .big.m { color: var(--mon); } .big.s { color: var(--sun-ink); }
+.big small { font-size: 16px; font-weight: 500; color: var(--muted); }
+.sub { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.facts { padding: 4px 16px 10px; }
+.fact { padding: 10px 0; }
+.fact + .fact { border-top: 1px solid var(--line); }
+.fact p { margin-top: 2px; font-size: 15px; line-height: 1.65; }
+.fact strong { font-weight: 700; }
+.note { padding: 12px 16px 14px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+.note strong { color: var(--ink); font-weight: 500; }
+.list { padding: 8px 10px 10px; }
+.list h3 { padding: 4px 6px 6px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; }
+.list h3 span { color: var(--muted); font-weight: 400; font-size: 13px; }
+.item { display: grid; grid-template-columns: 24px auto minmax(0,1fr); align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px; }
+.item:hover { background: var(--panel-2); }
+.item i { display: block; border-top: 3px solid currentColor; }
+.item.w { color: var(--warm); } .item.c { color: var(--cold); } .item.m { color: var(--mon); }
+.item b { color: var(--ink); font-weight: 500; }
+.item small { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.back { margin: 10px 16px 12px; }
+.rhyme { padding: 12px 16px 14px; }
+.rhyme h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.rhyme ol { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.rhyme li { counter-increment: r; display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 6px; padding: 6px 0; font-size: 14px; font-weight: 500; }
+.rhyme li::before { content: counter(r); width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); font-size: 11px; display: grid; place-items: center; }
+.rhyme small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.qbox { padding: 14px 16px 16px; }
+.qbox h3 { font-size: 16px; font-weight: 700; }
+.qbox > p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.opts { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; margin-top: 12px; }
+.opts button { min-height: 46px; padding: 6px 10px; font-weight: 500; text-align: left; }
+.opts button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opts button.no { background: var(--warm); border-color: var(--warm); color: #fff; }
+.fb { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); font-size: 14px; line-height: 1.65; }
+.fb strong { font-weight: 700; }
+.fb.ok strong { color: var(--ok); } .fb.no strong { color: var(--warm); }
+.qact { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-top: 10px; }
+
+/* ---------- deck ---------- */
+.deck { display: grid; grid-template-columns: 220px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.35fr); background: var(--panel); border-top: 1px solid var(--line); }
+.blk { padding: 11px 16px 13px; }
+.blk + .blk { border-left: 1px solid var(--line); }
+.blk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.blk-head .lbl { font-size: 13px; }
+.blk-head output { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-color: var(--sun); background: var(--sun); color: #1d1300; font-weight: 700; white-space: nowrap; }
+.play:hover:not(:disabled) { border-color: var(--sun-ink); }
+.play svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
+.blk .seg + .seg, .blk .play + button { margin-top: 6px; }
+.blk > button:not(.play) { width: 100%; }
+.presets { display: grid; gap: 5px; }
+.p5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.p3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.presets button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 3px 4px; font-size: 14px; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+.presets button small { font-size: 11.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.presets button[aria-pressed="true"] small { color: inherit; opacity: .75; }
+.row2col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.row2col .seg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.row2col .seg.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+/* ---------- learn ---------- */
+.learn { max-width: 1400px; margin: 0 auto; padding: 18px 18px 8px; display: grid; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: clamp(16px, 2.4vw, 26px); }
+.card > h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.card > h2 + .lead { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+.mt { font-size: 15px; fill: var(--ink); paint-order: stroke; stroke: var(--panel-2); stroke-width: 4px; font-family: var(--font); }
+.mt.big { font-size: 20px; font-weight: 700; }
+.mland { fill: var(--land); stroke: var(--coast); }
+.msea { fill: var(--sea); }
+.mline { fill: none; stroke-width: 5; stroke-linecap: round; }
+.rules { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.model { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.model svg { display: block; width: 100%; height: auto; }
+.rl { display: grid; gap: 14px; }
+.rl section { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 12px; }
+.num { width: 32px; height: 32px; border-radius: 50%; background: var(--sel); color: var(--sel-ink); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+.rl h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.rl p { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0; }
+.iso { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 14px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.iso .mt { stroke: var(--panel-2); }
+.iso h3 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.iso p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.learn .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.learn .box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14.5px; line-height: 1.7; }
+.learn .box h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.learn .box p { margin: .3em 0; }
+.learn .tag { display: inline-block; margin-bottom: 6px; padding: 2px 9px; border-radius: 99px; background: var(--sun-soft); color: var(--sun-ink); font-size: 12px; font-weight: 500; }
+.learn .box svg { display: block; width: 100%; height: auto; margin: 8px 0; border-radius: 8px; }
+.cb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cb button { min-height: 36px; font-size: 13.5px; }
+.say { margin-top: 14px; border-radius: 12px; padding: 14px 18px; background: var(--sel); color: var(--sel-ink); font-size: 18px; font-weight: 700; }
+.say small { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 400; opacity: .75; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.fish h3 { font-size: 16px !important; }
+.fish p { margin: 0; font-size: 14px; color: var(--muted); }
+.pair { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+.chip2, .learn .chip { position: static; display: inline-block; padding: 2px 9px; border: 0; border-radius: 99px; font-size: 12.5px; font-weight: 500; backdrop-filter: none; background: var(--panel); }
+.learn .chip.w { background: var(--warm-soft); color: var(--warm); } .learn .chip.c { background: var(--cold-soft); color: var(--cold); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; margin-top: 20px; }
+.two h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.row { display: grid; grid-template-columns: minmax(0,1fr) 24px minmax(0,1.3fr); gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.row span:nth-child(2) { text-align: center; color: var(--muted); }
+.tw { color: var(--warm); font-weight: 700; } .tc { color: var(--cold); font-weight: 700; }
+ul.dots { margin: 6px 0 0; padding-left: 1.2em; font-size: 14.5px; line-height: 1.7; }
+ul.dots li { margin: 5px 0; }
+ul.dots strong { font-weight: 700; }
+.foot { max-width: 1400px; margin: 0 auto; padding: 6px 18px 26px; color: var(--muted); font-size: 13px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1320px) {
+  .work { grid-template-columns: minmax(0,1fr) 330px; }
+  .deck { grid-template-columns: 200px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.35fr); }
+  .blk { padding-inline: 12px; }
+}
+@media (max-height: 820px) and (min-width: 1101px) {
+  .top { padding-block: 6px; }
+  .blk { padding-block: 7px 9px; }
+  .presets button { min-height: 38px; }
+  .seg button { min-height: 30px; }
+}
+@media (max-width: 1100px) {
+  .app { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .work { display: contents; }
+  .stage { order: 1; margin: 10px 10px 0; }
+  .mapwrap { display: block; }
+  #map { height: auto; }
+  .side { order: 2; margin: 10px; overflow: visible; }
+  .deck { order: 3; margin: 0 10px; border: 1px solid var(--line); border-radius: 14px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .deck .blk:nth-child(3) { border-left: 0; }
+  .deck .blk:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .learn { padding: 10px; }
+  .rules, .two { grid-template-columns: minmax(0,1fr); }
+  .learn .grid3 { grid-template-columns: minmax(0,1fr); }
+  .grid4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #sideBtn { display: none; }
+}
+@media (max-width: 680px) {
+  .top { flex-wrap: wrap; padding: 8px 12px; gap: 8px 10px; }
+  .mark { width: 32px; height: 32px; }
+  .brand h1 { font-size: 19px; }
+  .actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)) 48px; }
+  .actions button { padding-inline: 4px; font-size: 14px; }
+  .theme-btn span { display: none; }
+  .stage { margin: 8px 8px 0; }
+  .stage-head { flex-wrap: wrap; padding: 8px 10px; }
+  .stage-head > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+  .stage-head .seg { width: 100%; }
+  .legend, .badge { display: none; }
+  .side { margin: 8px; }
+  .deck { display: block; margin: 0 8px; }
+  .deck .blk, .deck .blk + .blk { border-left: 0; }
+  .deck .blk + .blk { border-top: 1px solid var(--line); }
+  .big { font-size: 26px; }
+  .grid4 { grid-template-columns: minmax(0,1fr); }
+  .learn { padding: 8px; }
+  .iso { grid-template-columns: minmax(0,1fr); }
+  .iso svg { max-width: 200px; }
+  .opts { grid-template-columns: minmax(0,1fr); }
+}
+@media (pointer: coarse) { button, .seg button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .ln { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>
+      <path d="M7 17 Q20 5 33 15" fill="none" stroke="var(--warm)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M33 15l-4.6-.6 2.4-3.4z" fill="var(--warm)"/>
+      <path d="M33 25 Q20 36 7 24" fill="none" stroke="var(--cold)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M7 24l4.6.4-2.2 3.6z" fill="var(--cold)"/>
+    </svg>
+    <div class="brand">
+      <h1><a href="../index.html" aria-label="返回主页" title="返回主页" style="color:inherit;text-decoration:none;display:inline-block;padding-right:.5em">‹</a>世界洋流速记</h1>
+      <p>高中地理 · 分布规律 · 成因 · 影响</p>
+    </div>
+    <div class="actions">
+      <button id="learnBtn" type="button">规律与成因</button>
+      <button id="sideBtn" type="button" aria-pressed="true">数据面板</button>
+      <button id="resetBtn" type="button">复位</button>
+      <button id="themeBtn" class="theme-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>自动</span></button>
+    </div>
+  </header>
+
+  <main class="work" id="work">
+    <section class="stage" aria-labelledby="stageTitle">
+      <div class="stage-head">
+        <div>
+          <h2 id="stageTitle">洋流分布图</h2>
+          <p id="stageNote">点击箭头查看流向、成因与影响</p>
+        </div>
+        <div class="seg" id="zseg" role="group" aria-label="地图范围">
+          <button type="button" data-z="all" aria-pressed="true">全球</button>
+          <button type="button" data-z="pac" aria-pressed="false">太平洋</button>
+          <button type="button" data-z="atl" aria-pressed="false">大西洋</button>
+          <button type="button" data-z="ind" aria-pressed="false">印度洋</button>
+        </div>
+      </div>
+      <div class="mapwrap" id="mapwrap">
+        <svg id="map" viewBox="0 0 1580 608" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界主要洋流分布图">
+          <defs>
+            <marker id="a-w" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" class="mk-w"/></marker>
+            <marker id="a-c" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" class="mk-c"/></marker>
+            <marker id="a-m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" class="mk-m"/></marker>
+            <marker id="a-g" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" class="mk-g"/></marker>
+            <marker id="a-h" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" class="mk-h"/></marker>
+          </defs>
+          <rect class="ocean" x="-2000" y="-2000" width="6000" height="5000"/>
+          <g id="grid"></g><g id="oname"></g><g id="land"></g><g id="cur"></g><g id="fish" class="fz"></g>
+        </svg>
+        <div class="chip badge" aria-live="off">
+          <div class="state" id="bState">—</div>
+          <div class="row2" id="bRow2">—</div>
+        </div>
+        <div class="chip legend" aria-label="图例">
+          <span class="lw"><i></i>暖流</span>
+          <span class="lc"><i></i>寒流</span>
+          <span class="lm"><i></i>季风洋流</span>
+          <span class="lf"><i></i>渔场</span>
+          <span class="hint">点击箭头看详情 · 数字键 0–4 切换规律</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" id="side" aria-live="polite">
+      <div class="side-head">
+        <div><h2 id="sTitle">—</h2><p id="sSub">—</p></div>
+        <span class="pill" id="sPill">总览</span>
+      </div>
+      <div id="sBody"></div>
+      <div class="rhyme">
+        <h3>五句口诀</h3>
+        <ol>
+          <li><div>中低纬：北顺南逆，西暖东寒<small>以副热带为中心；大洋西岸＝大陆东岸</small></div></li>
+          <li><div>北中高纬：逆时针，东暖西寒<small>以副极地为中心，与上一条相反</small></div></li>
+          <li><div>南纬40°–60°：西风漂流是寒流<small>自西向东绕地球一圈</small></div></li>
+          <li><div>北印度洋：冬逆夏顺<small>冬吹东北季风，夏吹西南季风</small></div></li>
+          <li><div>交汇出渔场，寒流旁沙漠<small>北海道、纽芬兰、北海、秘鲁</small></div></li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="deck" aria-label="控制面板">
+    <section class="blk">
+      <div class="blk-head"><span class="lbl">练习</span><output id="scoreOut">最佳连对 0</output></div>
+      <button class="play" id="qz" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg><span>开始测验</span></button>
+      <button id="nm" type="button" aria-pressed="false">隐藏名称自测</button>
+    </section>
+    <section class="blk">
+      <div class="blk-head"><span class="lbl">分布规律</span><output id="stepOut">总览</output></div>
+      <div class="presets p5" id="sseg">
+        <button type="button" data-s="0">总览<small>全部</small></button>
+        <button type="button" data-s="1">①<small>中低纬</small></button>
+        <button type="button" data-s="2">②<small>北中高纬</small></button>
+        <button type="button" data-s="3">③<small>西风漂流</small></button>
+        <button type="button" data-s="4">④<small>北印度洋</small></button>
+      </div>
+    </section>
+    <section class="blk">
+      <div class="blk-head"><span class="lbl">性质 · 北印度洋季节</span></div>
+      <div class="seg" id="fseg" role="group" aria-label="按性质筛选">
+        <button type="button" data-f="all">全部</button>
+        <button type="button" data-f="w">暖流</button>
+        <button type="button" data-f="c">寒流</button>
+      </div>
+      <div class="seg" id="mseg" role="group" aria-label="北印度洋季节">
+        <button type="button" data-m="w">冬季 · 逆时针</button>
+        <button type="button" data-m="s">夏季 · 顺时针</button>
+      </div>
+    </section>
+    <section class="blk">
+      <div class="blk-head"><span class="lbl">按成因高亮</span><output id="causeOut">未选择</output></div>
+      <div class="presets p3" id="cseg">
+        <button type="button" data-c="trade">信风<small>风海流</small></button>
+        <button type="button" data-c="west">西风<small>风海流</small></button>
+        <button type="button" data-c="mon">季风<small>风海流</small></button>
+        <button type="button" data-c="turn">遇陆偏转<small>风海流</small></button>
+        <button type="button" data-c="up">上升流<small>沿岸补偿</small></button>
+        <button type="button" data-c="hc">水平补偿<small>赤道逆流</small></button>
+      </div>
+    </section>
+  </footer>
+</div>
+
+<div class="learn" id="learn">
+<section class="card" id="rules">
+  <h2>一张理想模式图，推出所有洋流</h2><p class="lead">记住模式图，再把具体洋流“挂”到相应位置上。</p>
+  <div class="rules">
+   <div class="model">
+    <svg viewBox="0 0 600 410" role="img" aria-label="大洋环流理想模式图">
+     <rect class="msea" width="600" height="410" rx="10"/>
+     <path class="mland" d="M0 0H72Q90 140 74 220Q62 280 40 318L0 326Z"/>
+     <path class="mland" d="M600 0H528Q510 140 526 220Q538 280 560 318L600 326Z"/>
+     <g stroke="var(--grid)" stroke-dasharray="5 5"><path d="M0 30H600M0 120H600M0 210H600M0 300H600M0 390H600"/></g>
+     <g class="mt"><text x="8" y="26">60°N</text><text x="8" y="116">30°N</text><text x="8" y="206">0°</text><text x="8" y="296">30°S</text><text x="8" y="386">60°S</text></g>
+     <g class="mline">
+      <path d="M480 74V30" stroke="var(--warm)" marker-end="url(#a-w)"/>
+      <path d="M462 18H138" stroke="var(--gray)" marker-end="url(#a-g)"/>
+      <path d="M120 30V74" stroke="var(--cold)" marker-end="url(#a-c)"/>
+      <path d="M138 86H462" stroke="var(--warm)" marker-end="url(#a-w)"/>
+      <path d="M480 98V168" stroke="var(--cold)" marker-end="url(#a-c)"/>
+      <path d="M462 180H138" stroke="var(--warm)" marker-end="url(#a-w)"/>
+      <path d="M120 168V98" stroke="var(--warm)" marker-end="url(#a-w)"/>
+      <path d="M462 240H138" stroke="var(--warm)" marker-end="url(#a-w)"/>
+      <path d="M120 252V322" stroke="var(--warm)" marker-end="url(#a-w)"/>
+      <path d="M480 322V252" stroke="var(--cold)" marker-end="url(#a-c)"/>
+      <path d="M20 352H580" stroke="var(--cold)" marker-end="url(#a-c)"/>
+     </g>
+     <g class="mt" text-anchor="middle">
+      <text x="300" y="50" class="big">逆时针</text><text x="300" y="70">副极地环流 · 东暖西寒</text>
+      <text x="300" y="132" class="big">顺时针</text><text x="300" y="152">副热带环流 · 西暖东寒</text>
+      <text x="300" y="282" class="big">逆时针</text><text x="300" y="302">副热带环流 · 西暖东寒</text>
+      <text x="300" y="380">西风漂流（寒流）</text>
+     </g>
+     <g class="mt"><text x="128" y="214">大洋西岸＝大陆东岸</text><text x="472" y="214" text-anchor="end">大洋东岸＝大陆西岸</text></g>
+    </svg>
+   </div>
+   <div class="rl">
+    <section><div class="num">1</div><div><h3>中低纬：北顺南逆，西暖东寒</h3><p>副热带环流北半球顺时针、南半球逆时针。大洋西岸为暖流（日本、墨西哥湾、东澳、巴西、莫桑比克），东岸为寒流（加利福尼亚、加那利、秘鲁、本格拉、西澳）。</p></div></section>
+    <section><div class="num">2</div><div><h3>北半球中高纬：逆时针，东暖西寒</h3><p>副极地环流方向相反：东岸暖（阿拉斯加暖流、北大西洋暖流），西岸寒（千岛、拉布拉多、东格陵兰寒流）。</p></div></section>
+    <section><div class="num">3</div><div><h3>南纬40°–60°：西风漂流</h3><p>南半球这一纬度几乎没有陆地，盛行西风推动海水自西向东环绕全球，性质为寒流。</p></div></section>
+    <section><div class="num">4</div><div><h3>北印度洋：冬逆夏顺</h3><p>冬季东北季风，洋流逆时针；夏季西南季风，洋流顺时针，索马里沿岸出现寒流。郑和下西洋“冬去夏回”正是顺风顺水。</p></div></section>
+    <div class="iso">
+     <svg viewBox="0 0 160 120" role="img" aria-label="等温线凸向示意">
+      <g fill="none" stroke="var(--muted)" stroke-width="2"><path d="M8 34Q80 4 152 34"/><path d="M8 64Q80 34 152 64"/><path d="M8 94Q80 64 152 94"/></g>
+      <path d="M80 112V22" stroke="var(--warm)" stroke-width="5" marker-end="url(#a-w)"/>
+      <g class="mt" style="font-size:12px;stroke:var(--panel-2)"><text x="150" y="30" text-anchor="end">10℃</text><text x="150" y="60" text-anchor="end">15℃</text><text x="150" y="90" text-anchor="end">20℃</text><text x="8" y="14">北</text></g>
+     </svg>
+     <div><h3>等温线图判读</h3><p>等温线弯曲凸向哪，洋流就流向哪；从水温高处流向低处为暖流，反之为寒流。南北半球都适用。</p></div>
+    </div>
+   </div>
+  </div>
+</section>
+
+<section class="card" id="cause">
+  <h2>洋流成因：三类，一句话分清</h2><p class="lead">按钮可在上方地图中高亮对应洋流。</p>
+  <div class="grid3">
+   <div class="box">
+    <span class="tag">最主要 · 大洋表层环流几乎都是</span>
+    <h3>风海流</h3>
+    <p>盛行风长期吹拂海面，带动表层海水稳定流动。风往哪吹，水大体往哪流，再受地转偏向力（北右南左）偏转，遇大陆则沿岸转向。</p>
+    <ul class="dots">
+     <li><strong>信风</strong> → 南、北赤道暖流（自东向西）</li>
+     <li><strong>西风</strong> → 北太平洋暖流、北大西洋暖流、西风漂流（自西向东）</li>
+     <li><strong>季风</strong> → 北印度洋季风洋流（冬逆夏顺）</li>
+     <li><strong>遇陆偏转</strong> → 大洋两岸南北向的洋流，如日本暖流、千岛寒流</li>
+    </ul>
+    <div class="cb"><button data-c="trade">信风</button><button data-c="west">西风</button><button data-c="mon">季风</button><button data-c="turn">遇陆偏转</button></div>
+   </div>
+   <div class="box">
+    <span class="tag">温度、盐度不同 → 密度不同</span>
+    <h3>密度流</h3>
+    <p>密度大的海区海面低，密度小的海区海面高；表层海水从高处流向低处，底层海水反向流动。</p>
+    <svg viewBox="0 0 320 170" role="img" aria-label="直布罗陀海峡密度流示意">
+     <rect width="320" height="170" rx="10" fill="var(--sea)"/>
+     <path d="M118 170V122Q160 96 202 122V170Z" class="mland"/>
+     <path d="M30 48H282" stroke="var(--gray)" stroke-width="6" fill="none" marker-end="url(#a-g)"/>
+     <path d="M286 146H232Q160 92 88 146H40" stroke="var(--sun)" stroke-width="6" fill="none" marker-end="url(#a-h)"/>
+     <g class="mt" style="stroke:var(--sea)"><text x="12" y="24">大西洋：盐度低、密度小</text><text x="308" y="24" text-anchor="end">地中海：盐度高</text><text x="160" y="76" text-anchor="middle">表层：大西洋 → 地中海</text><text x="160" y="164" text-anchor="middle" style="font-size:13px">直布罗陀海峡</text><text x="12" y="132">底层流出</text></g>
+    </svg>
+    <p>例：<strong>直布罗陀海峡</strong>。地中海蒸发旺盛、盐度高，海面略低。记“<strong>表进底出</strong>”（对地中海而言）。红海与阿拉伯海之间同理。二战时潜艇关闭引擎，借底层海流悄悄驶出地中海。</p>
+   </div>
+   <div class="box">
+    <span class="tag">哪里缺水，哪里来补</span>
+    <h3>补偿流</h3>
+    <p>某海区海水流出减少，相邻海区的海水流来补充。</p>
+    <ul class="dots">
+     <li><strong>水平补偿</strong>：赤道逆流——南、北赤道暖流把海水推到西岸堆积，海水向东回流。</li>
+     <li><strong>垂直补偿（上升流）</strong>：离岸风把表层海水吹离海岸，深层冷水上泛。秘鲁、本格拉、加那利、加利福尼亚沿岸以及夏季索马里沿岸；营养盐丰富，形成渔场（秘鲁渔场最典型）。</li>
+     <li><strong>下降流</strong>：向岸风使海水堆积下沉。</li>
+    </ul>
+    <div class="cb"><button data-c="up">上升补偿流</button><button data-c="hc">水平补偿流</button></div>
+   </div>
+  </div>
+  <div class="say">风吹水走风海流，盐热不均密度流，哪里缺水补偿流。<small>判断技巧：看大洋表层环流先想“风”；海峡两侧盐度不同想“密度”；寒流沿岸的渔场、离岸风想“上升补偿”。点上面的按钮可在地图上高亮对应洋流。</small></div>
+</section>
+
+<section class="card" id="effects">
+  <h2>洋流的影响：考试最常考的四件事</h2><p class="lead">四大渔场、寒流与沙漠、气候、航行与污染。</p>
+  <div class="grid4" id="fishcards"></div>
+  <div class="two">
+   <div>
+    <h3>寒流降温减湿 → 沙漠直逼海岸</h3>
+    <div id="deserts"></div>
+   </div>
+   <div>
+    <h3>其他影响</h3>
+    <ul class="dots">
+     <li><span class="tw">暖流增温增湿</span>：北大西洋暖流使西欧温带海洋性气候分布到60°N以北，摩尔曼斯克成为北极圈内的不冻港。</li>
+     <li><span class="tc">寒暖流交汇、寒流经过处多海雾</span>，影响航行；拉布拉多寒流携带冰山南下（1912年泰坦尼克号在此附近沉没）。</li>
+     <li><strong>航行</strong>：顺洋流航行省时省燃料，逆流则慢。</li>
+     <li><strong>海洋污染</strong>：洋流加快污染物扩散、净化，但也扩大污染范围。</li>
+    </ul>
+   </div>
+  </div>
+</section>
+
+</div>
+<p class="foot">内容依据高中地理教材常用洋流示意（简化位置，非精确流路）。</p>
+
+<script>
+{
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const L0=-105,K=4,T=80,W=1580;
+const X=l=>((l-L0)*K).toFixed(1),Y=a=>((T-a)*K).toFixed(1);
+const LAND=[
+[[-165,68],[-156,71],[-140,70],[-125,70],[-110,68],[-95,72],[-85,70],[-80,63],[-94,59],[-90,57],[-82,52],[-78,55],[-77,62],[-70,60],[-64,60],[-61,56],[-56,52],[-60,47],[-66,45],[-70,42],[-74,40],[-76,35],[-81,31],[-80,26],[-82,26],[-84,30],[-90,30],[-97,28],[-97,21],[-94,18],[-90,21],[-87,21],[-88,16],[-83,15],[-83,10],[-77,8],[-80,7],[-86,11],[-92,15],[-98,16],[-105,20],[-109,26],[-114.5,31.5],[-112,28],[-110,23],[-112,25],[-114,28],[-117,32.5],[-121,35],[-124,40],[-124,46],[-123,49],[-130,54],[-135,58],[-145,60],[-152,59],[-158,57],[-164,55],[-158,58],[-162,60],[-165,62]],
+[[-120,72],[-85,73],[-80,76],[-90,80],[-120,77]],
+[[-80,70],[-62,67],[-65,62],[-75,64],[-80,73]],
+[[-73,78],[-60,82],[-30,83],[-20,80],[-20,72],[-25,68],[-35,65],[-43,60],[-50,64],[-54,68],[-58,75]],
+[[-24,65],[-14,66],[-14,64],[-22,63]],
+[[-85,22],[-80,23],[-74,20],[-78,20]],
+[[-80,9],[-75,11],[-72,12],[-62,11],[-58,7],[-52,5],[-50,0],[-44,-2],[-35,-5],[-35,-9],[-39,-15],[-40,-22],[-48,-26],[-53,-34],[-58,-38],[-62,-40],[-65,-45],[-68,-50],[-69,-53],[-67,-55],[-72,-54],[-75,-50],[-74,-42],[-73,-35],[-71,-28],[-70,-18],[-76,-14],[-81,-6],[-80,-1],[-78,2],[-77,7]],
+[[-17,21],[-16,28],[-10,30],[-6,36],[10,37],[11,33],[20,31],[25,32],[32,31],[34,28],[38,22],[43,12],[51,12],[50,8],[44,0],[40,-5],[40,-11],[35,-20],[35,-24],[32,-29],[27,-34],[20,-35],[18,-32],[15,-26],[12,-18],[13,-12],[9,-1],[9,4],[5,6],[-2,5],[-8,4],[-13,8],[-17,14]],
+[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+[[-9,43],[-2,44],[-5,48],[0,50],[5,53],[8,57],[5,59],[5,62],[12,66],[18,70],[28,71],[40,67],[44,68],[60,69],[70,73],[80,73],[100,77],[115,73],[130,71],[140,72],[160,70],[180,68],[190,66],[185,64],[178,62],[165,60],[162,56],[156,51],[155,57],[160,61],[150,59],[141,59],[136,54],[141,52],[140,48],[133,43],[129,41],[129,35],[126,35],[126,38],[121,40],[118,38],[122,37],[120,33],[122,30],[120,25],[114,22],[108,21],[106,18],[109,13],[107,10],[104,9],[100,13],[100,8],[104,1],[101,3],[98,8],[97,16],[94,17],[92,22],[87,21],[80,15],[80,10],[77,8],[73,16],[72,21],[67,24],[62,25],[57,26],[56,24],[59,22],[55,17],[52,16],[45,13],[43,15],[39,21],[35,28],[34,31],[35,36],[30,37],[26,40],[23,37],[20,40],[16,38],[12,44],[8,44],[3,43],[0,39],[-6,36],[-9,37]],
+[[-5,50],[1,51],[2,53],[-2,56],[-2,58],[-5,58],[-6,56],[-3,54],[-5,52]],
+[[-10,52],[-6,52],[-6,55],[-8,55]],
+[[130,31],[132,34],[135,34],[140,36],[141,41],[140,42],[144,43],[145,44],[142,45],[140,42],[139,38],[136,37],[132,35],[130,33]],
+[[120,18],[122,18],[124,12],[126,7],[122,7],[120,14]],
+[[109,1],[117,7],[119,5],[118,1],[116,-4],[110,-3]],
+[[95,5],[98,4],[104,-2],[106,-6],[102,-4]],
+[[106,-6],[114,-7],[114,-8],[106,-7]],
+[[131,-1],[141,-3],[150,-10],[143,-9],[138,-8],[132,-4]],
+[[114,-22],[122,-18],[126,-14],[130,-12],[136,-12],[136,-15],[140,-17],[142,-11],[145,-15],[150,-22],[153,-26],[153,-31],[150,-37],[146,-39],[140,-38],[135,-35],[131,-31],[124,-34],[118,-35],[115,-34],[113,-26]],
+[[172,-34],[178,-38],[175,-41],[174,-41],[168,-46],[166,-46],[172,-41],[174,-38]],
+[[121,22],[122,25],[121.5,25.2],[120,23]],
+[[-200,-68],[-150,-74],[-100,-72],[-60,-64],[-40,-72],[0,-70],[60,-67],[100,-66],[150,-68],[180,-72],[220,-74],[300,-70],[300,-90],[-200,-90],'once']
+];
+const UP='风海流；沿岸离岸风使深层冷水上泛（上升流），补偿表层海水';
+const C=[
+{id:'nec-p',n:'北赤道暖流',t:'w',o:'太平洋',g:[1],p:[[[258,12],[210,12],[160,13],[128,14]]],l:[190,16],d:'东北信风吹动，自东向西流',f:'到大洋西岸受大陆阻挡，北转形成日本暖流'},
+{id:'kuro',n:'日本暖流',t:'w',o:'北太平洋西岸',g:[1],p:[[[124,17],[124,25],[131,31],[141,36],[150,39]]],l:[128,22],d:'又称黑潮，沿台湾以东、日本列岛东侧向东北流',f:'与千岛寒流交汇形成北海道渔场；使日本气候温暖湿润'},
+{id:'npd',n:'北太平洋暖流',t:'w',o:'北太平洋',g:[1,2],p:[[[152,40],[180,42],[210,44],[228,46]]],l:[160,46],d:'盛行西风吹动，自西向东横越北太平洋',f:'到北美西岸分为两支：北上为阿拉斯加暖流，南下为加利福尼亚寒流'},
+{id:'calif',n:'加利福尼亚寒流',t:'c',o:'北太平洋东岸',g:[1],p:[[[233,43],[237,35],[245,26],[252,18]]],l:[231,32],a:1,c:UP,d:'沿北美西岸向南流',f:'降温减湿，加剧美国西南部、墨西哥西北沿海干旱；旧金山一带夏季多雾'},
+{id:'alaska',n:'阿拉斯加暖流',t:'w',o:'北太平洋东北部',g:[2],p:[[[229,50],[224,56],[214,59],[201,56]]],l:[222,53],a:1,d:'沿北美西北岸向北、向西流',f:'使阿拉斯加南部沿海冬季较温和湿润'},
+{id:'oya',n:'千岛寒流',t:'c',o:'北太平洋西北部',g:[2],p:[[[167,57],[161,51],[153,46],[146,42]]],l:[152,50],a:1,d:'又称亲潮，自白令海沿堪察加半岛、千岛群岛南下',f:'与日本暖流交汇形成北海道渔场；交汇处多海雾'},
+{id:'ecc-p',n:'赤道逆流',t:'w',o:'太平洋',g:[1],p:[[[135,5],[200,5],[262,5]]],l:[232,0],c:'补偿流性质：南北赤道暖流把海水推向西岸堆积，海水再向东回流',d:'在南、北赤道暖流之间，自西向东流',f:'和两侧的赤道暖流方向相反，常作对比考查'},
+{id:'sec-p',n:'南赤道暖流',t:'w',o:'太平洋',g:[1],p:[[[276,-6],[230,-8],[185,-10],[158,-12]]],l:[190,-4],d:'东南信风吹动，自东向西流',f:'到大洋西岸南转形成东澳大利亚暖流'},
+{id:'eac',n:'东澳大利亚暖流',t:'w',o:'南太平洋西岸',g:[1],p:[[[156,-14],[157,-24],[156,-33],[162,-40]]],l:[160,-22],d:'沿澳大利亚东岸向南流',f:'增温增湿，澳大利亚东岸降水较多'},
+{id:'peru',n:'秘鲁寒流',t:'c',o:'南太平洋东岸',g:[1],p:[[[283,-46],[282,-32],[280,-18],[276,-7]]],l:[278,-26],a:1,c:UP,d:'沿南美西岸向北流，是世界上流程最长的寒流',f:'上升流带来营养盐，形成秘鲁渔场；降温减湿，使阿塔卡马沙漠直逼海岸；厄尔尼诺年减弱'},
+{id:'wwd',n:'西风漂流',t:'c',o:'南半球三大洋',g:[1,3],p:[[[-105,-53],[-85,-57],[-66,-58],[-50,-55],[-30,-51]],[[-25,-50],[0,-47],[25,-44],[45,-45],[70,-47]],[[75,-47],[100,-47],[125,-48],[140,-50],[165,-52]],[[170,-53],[200,-53],[230,-53],[260,-54],[288,-57]]],l:[95,-55],d:'南纬40°–60°，自西向东环绕地球流动',f:'南半球三个副热带环流的共同南边；在大洋东岸北转为秘鲁、本格拉、西澳大利亚寒流',c:'风海流：盛行西风吹动，海面广阔无陆地阻挡'},
+{id:'gulf',n:'墨西哥湾暖流',t:'w',o:'北大西洋西岸',g:[1],p:[[[-80,25],[-79,31],[-73,37],[-60,40]]],l:[-74,30],d:'自墨西哥湾流出，沿北美东岸向东北流，是世界上最强大的暖流',f:'与拉布拉多寒流交汇形成纽芬兰渔场'},
+{id:'nad',n:'北大西洋暖流',t:'w',o:'北大西洋',g:[1,2],p:[[[-56,42],[-40,46],[-22,52],[-8,58],[6,64],[18,70],[30,73]]],l:[-38,43],d:'墨西哥湾暖流的延续，在盛行西风吹动下横越大西洋，流向西欧、北欧沿海',f:'使西欧温带海洋性气候分布到60°N以北；北极圈内的摩尔曼斯克成为不冻港；与冷海水交汇形成北海渔场'},
+{id:'lab',n:'拉布拉多寒流',t:'c',o:'北大西洋西北部',g:[2],p:[[[-62,67],[-58,59],[-53,51],[-50,44]]],l:[-60,58],a:1,d:'自巴芬湾沿拉布拉多半岛东岸南下',f:'与墨西哥湾暖流交汇形成纽芬兰渔场；携带冰山南下，交汇处多海雾'},
+{id:'egc',n:'东格陵兰寒流',t:'c',o:'北大西洋北部',g:[2],p:[[[-12,77],[-18,70],[-30,63],[-40,58]]],l:[-26,72],a:1,d:'自北冰洋沿格陵兰东岸南下',f:'降温减湿，格陵兰东岸气候严寒、多海冰'},
+{id:'canary',n:'加那利寒流',t:'c',o:'北大西洋东岸',g:[1],p:[[[-15,40],[-13,32],[-19,24],[-22,17]]],l:[-17,36],a:1,c:UP,d:'沿非洲西北岸向南流',f:'降温减湿，撒哈拉沙漠西部直抵大西洋沿岸'},
+{id:'nec-a',n:'北赤道暖流',t:'w',o:'大西洋',g:[1],p:[[[-20,13],[-38,13],[-55,15],[-66,17]]],l:[-50,19],d:'东北信风吹动，自东向西流',f:'部分海水进入加勒比海、墨西哥湾，补给墨西哥湾暖流'},
+{id:'ecc-a',n:'赤道逆流',t:'w',o:'大西洋',g:[1],p:[[[-48,7],[-30,6],[-12,4]]],c:'补偿流性质：西岸堆积的海水向东回流',d:'在南、北赤道暖流之间，自西向东流',f:'流向几内亚湾'},
+{id:'sec-a',n:'南赤道暖流',t:'w',o:'大西洋',g:[1],p:[[[8,-3],[-12,-5],[-30,-7]]],l:[-28,-1],d:'东南信风吹动，自东向西流',f:'到南美东岸南转为巴西暖流'},
+{id:'brazil',n:'巴西暖流',t:'w',o:'南大西洋西岸',g:[1],p:[[[-33,-12],[-37,-22],[-45,-30],[-51,-38]]],l:[-38,-30],d:'沿南美东岸向南流',f:'增温增湿，巴西东南沿海较湿润'},
+{id:'beng',n:'本格拉寒流',t:'c',o:'南大西洋东岸',g:[1],p:[[[16,-38],[11,-28],[9,-18],[5,-8]]],l:[7,-21],a:1,c:UP,d:'沿非洲西南岸向北流',f:'降温减湿，纳米布沙漠直逼海岸，沿海多雾'},
+{id:'sec-i',n:'南赤道暖流',t:'w',o:'印度洋',g:[1],p:[[[108,-12],[82,-12],[56,-12]]],l:[70,-7],d:'东南信风吹动，自东向西流',f:'到非洲东岸南转为莫桑比克暖流'},
+{id:'moz',n:'莫桑比克暖流',t:'w',o:'南印度洋西岸',g:[1],p:[[[43,-12],[40,-20],[36,-28],[28,-37]]],l:[48,-37],d:'沿非洲东南岸、莫桑比克海峡向南流（南段又称厄加勒斯暖流）',f:'增温增湿，非洲东南沿海较湿润'},
+{id:'wa',n:'西澳大利亚寒流',t:'c',o:'南印度洋东岸',g:[1],p:[[[111,-38],[110,-30],[110,-22],[107,-15]]],l:[108,-27],a:1,d:'沿澳大利亚西岸向北流',f:'降温减湿，澳大利亚西部沙漠直抵海岸'},
+{id:'mon-w',n:'季风洋流（冬季）',t:'m',s:'w',o:'北印度洋',g:[4],p:[[[93,15],[87,7],[78,4],[62,5],[53,9],[58,16]]],l:[62,0],c:'季风吹动的风海流，随季节变向',d:'冬季吹东北季风，洋流呈逆时针方向流动',f:'记“冬逆”；郑和船队冬季顺风顺水去西洋'},
+{id:'mon-s',n:'季风洋流（夏季）',t:'m',s:'s',o:'北印度洋',g:[4],p:[[[53,10],[62,13],[72,8],[82,4],[92,6],[96,13]]],l:[62,17],c:'季风吹动的风海流，随季节变向',d:'夏季吹西南季风，洋流呈顺时针方向流动',f:'记“夏顺”；郑和船队夏季顺风顺水回国'},
+{id:'somali',n:'索马里寒流',t:'c',s:'s',o:'北印度洋西岸',g:[4],p:[[[42,-3],[47,3],[51,9]]],l:[40,8],a:1,c:'夏季西南季风为离岸风，引起上升流',d:'夏季沿索马里海岸向东北流',f:'降温减湿，加剧索马里沿岸干旱'}
+];
+const FISH=[
+{n:'北海道渔场',p:[147,40],l:[151,35],a:'日本暖流',b:'千岛寒流',w:'寒暖流交汇：海水扰动，把深层营养盐带到表层，浮游生物繁盛'},
+{n:'纽芬兰渔场',p:[-49,46],l:[-53,49],e:1,a:'墨西哥湾暖流',b:'拉布拉多寒流',w:'寒暖流交汇；曾因过度捕捞在1992年关闭鳕鱼捕捞，是“可持续发展”常考案例'},
+{n:'北海渔场',p:[3,56],l:[7,53],a:'北大西洋暖流',b:'北冰洋南下冷海水',w:'寒暖流交汇，且位于大陆架浅海，光照充足'},
+{n:'秘鲁渔场',p:[280,-11],l:[276,-13],e:1,a:null,b:'秘鲁寒流',w:'离岸风形成上升流，深层营养盐上泛——唯一不靠“交汇”的四大渔场'}
+];
+const DES=[['秘鲁寒流','阿塔卡马沙漠（南美西岸）'],['本格拉寒流','纳米布沙漠（非洲西南岸）'],['加那利寒流','撒哈拉沙漠西部'],['西澳大利亚寒流','澳大利亚西部沙漠'],['加利福尼亚寒流','美国西南部、墨西哥西北沿海荒漠']];
+const R=[
+['先看颜色，再看转向','红色=暖流，蓝色=寒流，紫色=季风洋流。点击任意箭头查看流向、成因和影响。用下方“分布规律”分组记忆，比逐条硬背快得多；记熟后点“隐藏名称自测”。'],
+['① 中低纬：北顺南逆，西暖东寒','以副热带海区为中心的大洋环流：北半球顺时针，南半球逆时针。大洋西岸（大陆东岸）是暖流，大洋东岸（大陆西岸）是寒流。成对记：日本暖流—加利福尼亚寒流，墨西哥湾暖流—加那利寒流，东澳—秘鲁，巴西—本格拉，莫桑比克—西澳大利亚。'],
+['② 北半球中高纬：逆时针，东暖西寒','以副极地海区为中心，逆时针流动，与①正好相反：大洋东岸暖（阿拉斯加暖流、北大西洋暖流），大洋西岸寒（千岛寒流、拉布拉多寒流、东格陵兰寒流）。南半球这一纬度几乎全是海洋，没有副极地环流。'],
+['③ 南纬40°–60°：西风漂流','南半球中高纬海面广阔，盛行西风推动海水自西向东环绕地球，性质为寒流。它是南半球三个副热带环流共同的南边。'],
+['④ 北印度洋：冬逆夏顺','受季风影响，洋流随季节变向。冬季东北季风，逆时针；夏季西南季风，顺时针，索马里沿岸出现寒流。用下方“冬季 / 夏季”切换查看。']
+];
+const CT={'nec-p':'trade','sec-p':'trade','nec-a':'trade','sec-a':'trade','sec-i':'trade',npd:'west',nad:'west',wwd:'west','mon-w':'mon','mon-s':'mon',calif:'up',canary:'up',peru:'up',beng:'up',somali:'up','ecc-p':'hc','ecc-a':'hc'};
+const CAUSE={trade:['信风吹动的风海流','东北信风、东南信风把赤道两侧海水自东向西推动'],west:['西风吹动的风海流','盛行西风推动中纬度海水自西向东流动'],mon:['季风吹动的风海流','风向随季节变化，洋流方向也随季节变化'],turn:['风海流遇陆地偏转','大洋环流在两岸受大陆阻挡，沿岸向南或向北流'],up:['风海流＋沿岸上升流','离岸风吹走表层海水，深层冷水上泛补偿，水温更低、营养盐丰富'],hc:['水平补偿流','西岸海水堆积，向东回流补充']};
+const ct=c=>CT[c.id]||'turn';
+const TN={w:'暖流',c:'寒流',m:'季风洋流'},GN={1:'中低纬大洋环流',2:'北半球中高纬环流',3:'西风漂流',4:'北印度洋季风洋流'};
+const VB={all:'0 0 1580 608',pac:'860 48 728 520',atl:'0 0 560 568',ind:'480 200 440 340'};
+const ZN={all:'全球',pac:'太平洋',atl:'大西洋',ind:'印度洋'};
+const zoneOf=c=>c.id==='wwd'?'all':c.o.includes('太平洋')?'pac':c.o.includes('大西洋')?'atl':'ind';
+const SN=['总览','① 中低纬','② 北中高纬','③ 西风漂流','④ 北印度洋'];
+const DEF={zoom:'all',cause:null,step:0,f:'all',season:'w',sel:null,names:true};
+const S={...DEF,quiz:null,score:0,total:0,streak:0,best:0,n:0};
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+/* prefs & theme */
+const THEMES=['auto','light','dark'],THEME_TEXT={auto:'自动',light:'浅色',dark:'深色'};
+const THEME_ICON={
+ auto:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+ light:'<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ dark:'<path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z" fill="currentColor"/>'};
+let theme='auto',hostTheme=window.__hostTheme??null;
+try{const p=JSON.parse(localStorage.getItem('ocean-prefs')||'{}');if(THEMES.includes(p.theme))theme=p.theme;if(typeof p.best==='number')S.best=p.best}catch(e){}
+try{const b=+localStorage.getItem('oc-best');if(b>S.best)S.best=b}catch(e){}
+function savePrefs(){try{localStorage.setItem('ocean-prefs',JSON.stringify({theme,best:S.best}))}catch(e){}}
+function applyTheme(){
+ const root=document.documentElement;
+ if(theme==='auto'){if(hostTheme)root.setAttribute('data-theme',hostTheme);else root.removeAttribute('data-theme')}
+ else root.setAttribute('data-theme',theme);
+ const b=$('#themeBtn');b.querySelector('svg').innerHTML=THEME_ICON[theme];b.querySelector('span').textContent=THEME_TEXT[theme];
+ b.title=`主题：${theme==='auto'?'跟随系统':THEME_TEXT[theme]}（点击切换）`;b.setAttribute('aria-label',b.title);
+}
+const themeWatch=new MutationObserver(()=>{const cur=document.documentElement.getAttribute('data-theme');if(theme==='auto')hostTheme=cur;else if(cur!==theme){hostTheme=cur;document.documentElement.setAttribute('data-theme',theme)}});
+
+/* geometry */
+function curve(pts){
+ const p=pts.map(q=>[(q[0]-L0)*K,(T-q[1])*K]);
+ let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+ for(let i=0;i<p.length-1;i++){
+  const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  const c1=[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6],c2=[c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6];
+  d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`;
+ }
+ return d;
+}
+{
+ let g='';
+ [[60,'60°N'],[30,'30°N'],[0,'赤道'],[-30,'30°S'],[-60,'60°S']].forEach(([a,t])=>{g+=`<line class="gl${a===0?' eq':''}" x1="-2000" x2="3600" y1="${Y(a)}" y2="${Y(a)}"/><text class="gt" x="${W-8}" y="${Y(a)-6}" text-anchor="end">${t}</text>`});
+ $('#grid').innerHTML=g;
+ let l='';
+ LAND.forEach(poly=>{
+  const once=poly[poly.length-1]==='once',pts=once?poly.slice(0,-1):poly;
+  (once?[0]:[-360,0,360]).forEach(o=>{
+   const xs=pts.map(q=>(q[0]+o-L0)*K);
+   if(Math.max(...xs)<0||Math.min(...xs)>W)return;
+   l+=`<path class="land" d="M${pts.map(q=>X(q[0]+o)+','+Y(q[1])).join('L')}Z"/>`;
+  });
+ });
+ $('#land').innerHTML=l;
+ $('#oname').innerHTML=[['太平洋',215,-28],['大西洋',-25,-18],['印度洋',80,-38]].map(([t,a,b])=>`<text class="on1" x="${X(a)}" y="${Y(b)}">${t}</text>`).join('');
+ $('#fish').innerHTML=FISH.map(f=>`<circle cx="${X(f.p[0])}" cy="${Y(f.p[1])}" r="7"/><text x="${X(f.l[0])}" y="${Y(f.l[1])}" ${f.e?'text-anchor="end"':''}>${f.n}</text>`).join('');
+}
+
+/* state helpers */
+const map=$('#map');
+const small=()=>map.clientWidth<700;
+const vis=c=>!c.s||c.s===S.season;
+const active=c=>(S.f==='all'||S.f===c.t)&&(!S.step||c.g.includes(S.step))&&(!S.cause||ct(c)===S.cause);
+const byId=id=>C.find(x=>x.id===id);
+const setPressed=(b,on)=>b.setAttribute('aria-pressed',String(!!on));
+
+function drawMap(){
+ const q=S.quiz;
+ map.classList.toggle('nonames',!S.names||!!q);
+ map.classList.toggle('quiz',!!q);
+ map.classList.toggle('z-all',S.zoom==='all');
+ map.classList.toggle('small',small());
+ map.setAttribute('viewBox',VB[S.zoom]);
+ $('#cur').innerHTML=C.filter(vis).map(c=>{
+  let k=c.t,dim=!active(c);
+  if(q){k=c.id===q.id?'h':'g';dim=false}
+  const sel=!q&&S.sel===c.id,mute=!q&&S.sel&&!sel&&!dim;
+  const segs=c.p.map(s=>{const d=curve(s);return `<path class="hit" d="${d}"/><path class="ln" d="${d}" marker-end="url(#a-${k})"/>`}).join('');
+  const lb=c.l?`<text class="lb" x="${X(c.l[0])}" y="${Y(c.l[1])}" ${c.a?'text-anchor="end"':''}>${c.n.replace(/（.*）/,'')}</text>`:'';
+  return `<g class="cur ${k}${dim?' dim':''}${sel?' sel':''}${mute?' mute':''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${c.n}">${segs}${lb}</g>`;
+ }).join('');
+}
+
+const item=c=>`<button type="button" class="item ${c.t}" data-id="${c.id}"><i></i><b>${c.n}</b><small>${c.o}</small></button>`;
+function counts(list){const r={w:0,c:0,m:0};list.forEach(c=>r[c.t]++);return r}
+
+function drawSide(){
+ const q=S.quiz,t=$('#sTitle'),sub=$('#sSub'),pill=$('#sPill'),body=$('#sBody');
+ t.className='';pill.className='pill';
+ if(q){
+  const c=byId(q.id),nm=q.kind==='cause',done=q.pick!=null,right=done&&q.opts[q.pick]===q.ans;
+  t.textContent='测验';sub.textContent=`第 ${S.n} 题 · ${nm?'选成因':'选名称（含暖 / 寒）'}`;
+  pill.textContent=`连对 ${S.streak}`;
+  body.innerHTML=`<div class="metrics"><div><span class="lbl">得分</span><strong class="big s">${S.score}<small> / ${S.total}</small></strong><span class="sub">正确率 ${S.total?Math.round(S.score/S.total*100)+'%':'—'}</span></div><div><span class="lbl">最佳连对</span><strong class="big">${S.best}</strong><span class="sub">保存在本机浏览器</span></div></div>
+  <div class="qbox"><h3>${nm?`图中高亮的是${c.n}，它的成因是？`:'图中橙色高亮的洋流叫什么？'}</h3><p>${nm?'想一想：哪种风推动？有没有补偿？':'名称里的“暖流 / 寒流”也要选对。'}</p>
+  <div class="opts">${q.opts.map((o,i)=>`<button type="button" data-o="${i}" class="${!done?'':o===q.ans?'ok':(i===q.pick?'no':'')}" ${done?'disabled':''}>${o}</button>`).join('')}</div>
+  ${done?`<div class="fb ${right?'ok':'no'}"><strong>${right?'答对了！':'正确答案：'+q.ans}</strong><br>${c.n} · ${c.o} · ${TN[c.t]}。${nm?(c.c||CAUSE[ct(c)][1])+'。':c.d+'。'+c.f+'。'}</div>`:''}
+  <div class="qact">${done?'<button type="button" class="play" id="nx">下一题</button>':'<span></span>'}<button type="button" id="qx">退出测验</button></div></div>`;
+  return;
+ }
+ if(S.sel){
+  const c=byId(S.sel),k=ct(c);
+  t.textContent=c.n;t.className=c.t;sub.textContent=c.o;
+  pill.textContent=TN[c.t];pill.className='pill '+c.t;
+  body.innerHTML=`<div class="metrics"><div><span class="lbl">性质</span><strong class="big ${c.t}">${TN[c.t]}</strong><span class="sub">${c.g.map(g=>GN[g]).join(' · ')}</span></div><div><span class="lbl">成因</span><strong class="big" style="font-size:20px;white-space:normal">${CAUSE[k][0]}</strong></div></div>
+  <div class="facts"><div class="fact"><span class="lbl">流向</span><p>${c.d}</p></div><div class="fact"><span class="lbl">成因说明</span><p>${c.c||CAUSE[k][1]}</p></div><div class="fact"><span class="lbl">影响 · 记忆点</span><p>${c.f}</p></div></div>
+  <div><button type="button" class="back" id="bk">← 返回列表</button></div>`;
+  return;
+ }
+ const list=C.filter(c=>vis(c)&&active(c)),n=counts(list);
+ let txt;
+ if(S.cause){t.textContent='成因：'+CAUSE[S.cause][0];sub.textContent='按成因高亮';pill.textContent='成因';txt=CAUSE[S.cause][1]+'。'}
+ else{t.textContent=R[S.step][0];sub.textContent=S.step?'分布规律 '+SN[S.step]:'红色暖流 · 蓝色寒流 · 紫色季风洋流';pill.textContent=S.step?'规律 '+'①②③④'[S.step-1]:'总览';txt=R[S.step][1]}
+ body.innerHTML=`<div class="metrics"><div><span class="lbl">暖流</span><strong class="big w">${n.w}</strong><span class="sub">当前显示</span></div><div><span class="lbl">寒流</span><strong class="big c">${n.c}</strong><span class="sub">${n.m?`另有季风洋流 ${n.m} 条`:'当前显示'}</span></div></div>
+ <div class="note">${txt}</div>
+ <div class="list"><h3>洋流列表<span>${list.length} 条 · 点击定位</span></h3>${list.map(item).join('')||'<p class="note">没有符合条件的洋流</p>'}</div>`;
+}
+
+function drawChrome(){
+ const q=S.quiz,list=C.filter(c=>vis(c)&&active(c)),n=counts(list);
+ $('#bState').textContent=q?'测验中：找出橙色高亮的洋流':S.sel?byId(S.sel).n:S.cause?'成因：'+CAUSE[S.cause][0]:R[S.step][0];
+ $('#bRow2').innerHTML=q?'其他洋流已变为灰色':`<b>${list.length}</b> 条 · 暖 ${n.w} · 寒 ${n.c}${n.m?' · 季风 '+n.m:''} · 北印度洋${S.season==='w'?'冬季':'夏季'}`;
+ $('#stageNote').textContent=`${ZN[S.zoom]} · ${small()&&S.zoom==='all'?'点上方大洋放大查看名称':'点击箭头查看流向、成因与影响'}`;
+ $$('#zseg button').forEach(b=>setPressed(b,b.dataset.z===S.zoom));
+ $$('#sseg button').forEach(b=>setPressed(b,!S.quiz&&!S.cause&&+b.dataset.s===S.step));
+ $$('#fseg button').forEach(b=>setPressed(b,b.dataset.f===S.f));
+ $$('#mseg button').forEach(b=>setPressed(b,b.dataset.m===S.season));
+ $$('#cseg button,.cb button').forEach(b=>setPressed(b,b.dataset.c===S.cause));
+ $('#stepOut').textContent=SN[S.step];
+ $('#causeOut').textContent=S.cause?CAUSE[S.cause][0]:'未选择';
+ $('#scoreOut').textContent=`最佳连对 ${S.best}`;
+ setPressed($('#nm'),!S.names);
+ $('#qz span').textContent=q?'退出测验':'开始测验';
+ $('#qz path').setAttribute('d',q?'M3 3h8v8H3z':'M3 1.5v11l9-5.5z');
+}
+function render(){drawMap();drawSide();drawChrome()}
+
+/* quiz */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function flip(n){if(n.includes('冬季'))return n.replace('冬季','夏季');if(n.includes('夏季'))return n.replace('夏季','冬季');if(n.includes('暖流'))return n.replace('暖流','寒流');if(n.includes('寒流'))return n.replace('寒流','暖流');return null}
+function newQ(){
+ const last=S.quiz&&S.quiz.id;
+ let c;do{c=C[Math.floor(Math.random()*C.length)]}while(c.id===last);
+ if(c.s)S.season=c.s;
+ const kind=Math.random()<.35?'cause':'name';let opts,ans;
+ if(kind==='cause'){ans=CAUSE[ct(c)][0];opts=[ans,...shuffle(Object.values(CAUSE).map(x=>x[0]).filter(x=>x!==ans)).slice(0,3)]}
+ else{ans=c.n;opts=[c.n];const fl=flip(c.n);if(fl)opts.push(fl);
+  for(const nm of shuffle([...new Set(C.map(x=>x.n))].filter(x=>x!==c.n))){if(opts.length>=4)break;if(!opts.includes(nm))opts.push(nm)}}
+ if(small())S.zoom=zoneOf(c);
+ S.quiz={id:c.id,kind,ans,opts:shuffle(opts),pick:null};S.n++;
+ Object.assign(S,{sel:null,step:0,f:'all',cause:null});
+ render();
+}
+function endQ(){S.quiz=null;render()}
+function answer(i){
+ const q=S.quiz;if(!q||q.pick!=null)return;
+ q.pick=i;S.total++;
+ if(q.opts[i]===q.ans){S.score++;S.streak++;if(S.streak>S.best){S.best=S.streak;savePrefs()}}else S.streak=0;
+ drawSide();drawChrome();
+}
+
+/* actions */
+function pick(id){
+ if(S.quiz)return;
+ S.sel=S.sel===id?null:id;
+ const c=S.sel&&byId(S.sel);
+ if(c&&c.s)S.season=c.s;
+ render();
+ if(c&&matchMedia('(max-width:1100px)').matches)$('#side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+function setCause(k,jump){
+ S.quiz=null;S.sel=null;
+ if(S.cause===k){S.cause=null;render();return}
+ Object.assign(S,{cause:k,step:0,f:'all'});
+ if(k==='up')S.season='s';if(k==='mon')S.season='w';
+ render();
+ if(jump)$('#app').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function setStep(s){S.quiz=null;S.cause=null;S.sel=null;S.step=s;if(s===4&&S.f!=='all')S.f='all';render()}
+
+$('#zseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.zoom=b.dataset.z;render()}});
+$('#sseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStep(+b.dataset.s)});
+$('#fseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.quiz=null;S.f=b.dataset.f;if(S.sel&&!active(byId(S.sel)))S.sel=null;render()});
+$('#mseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.quiz)return;S.season=b.dataset.m;if(S.sel&&!vis(byId(S.sel)))S.sel=null;render()});
+$('#cseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCause(b.dataset.c,false)});
+$('#learn').addEventListener('click',e=>{const b=e.target.closest('.cb button');if(b)setCause(b.dataset.c,true)});
+$('#nm').addEventListener('click',()=>{S.names=!S.names;render()});
+$('#qz').addEventListener('click',()=>{S.quiz?endQ():newQ()});
+$('#cur').addEventListener('click',e=>{const g=e.target.closest('.cur');if(g)pick(g.dataset.id)});
+$('#cur').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.cur');if(g){e.preventDefault();pick(g.dataset.id)}}});
+$('#side').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='nx')return newQ();
+ if(b.id==='qx')return endQ();
+ if(b.id==='bk'){S.sel=null;return render()}
+ if(b.dataset.o!=null)return answer(+b.dataset.o);
+ if(b.dataset.id)pick(b.dataset.id);
+});
+$('#learnBtn').addEventListener('click',()=>$('#learn').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+$('#sideBtn').addEventListener('click',()=>{const w=$('#work'),c=!w.classList.toggle('collapsed');setPressed($('#sideBtn'),c);render()});
+$('#resetBtn').addEventListener('click',()=>{Object.assign(S,DEF,{quiz:null});render()});
+$('#themeBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%THEMES.length];savePrefs();applyTheme()});
+window.addEventListener('keydown',e=>{
+ const tag=e.target.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[0-4]$/.test(e.key))setStep(+e.key);
+ else if(e.key==='Escape'&&(S.sel||S.cause)){S.sel=null;S.cause=null;render()}
+});
+
+$('#fishcards').innerHTML=FISH.map(f=>`<div class="box fish"><h3>${f.n}</h3><div class="pair">${f.a?`<span class="chip w">${f.a}</span>`:''}<span class="chip c">${f.b}</span></div><p>${f.w}</p></div>`).join('');
+$('#deserts').innerHTML=DES.map(([a,b])=>`<div class="row"><span class="tc">${a}</span><span>→</span><span>${b}</span></div>`).join('');
+
+let wasSmall=null;
+const ro=new ResizeObserver(()=>{const s=small();if(s!==wasSmall){wasSmall=s;render()}});
+ro.observe(map);
+themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+applyTheme();
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锋面三视图转换</title>
+<meta name="claude:search" content="高中地理互动讲解页：冷锋、暖锋、准静止锋从平面到垂直的三视图转换。拖动视角，同一个锋面从天气图俯视旋转成立体图，再沿 AB 切成剖面图；切换 850、700、500hPa，看高空锋线为什么总偏向冷气团一侧，并读出 P 地上空的锋面高度与逆温气温曲线。附三视图对照、高考题思路和看高空锋线选剖面图的练习。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14202c;--mut:#556373;--line:#d9e0e8;--soft:#f1f4f8;--cold:#1d5fd8;--warm:#d8282c;--rain:#16924f;--sky1:#bcdaf6;--sky2:#f3f8fe;--ground:#f4efe3;--earth:#a98d63;--cloud:#fff;--cloudE:#90a3b7;--halo:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e141b;--ink:#e7edf4;--mut:#9cabbb;--line:#2a3643;--soft:#17212b;--cold:#6098ff;--warm:#ff6662;--rain:#3fcf7e;--sky1:#10264a;--sky2:#0b1622;--ground:#2e2b22;--earth:#5c4b31;--cloud:#d6dee8;--cloudE:#7c8da1;--halo:#0b1622}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e141b;--ink:#e7edf4;--mut:#9cabbb;--line:#2a3643;--soft:#17212b;--cold:#6098ff;--warm:#ff6662;--rain:#3fcf7e;--sky1:#10264a;--sky2:#0b1622;--ground:#2e2b22;--earth:#5c4b31;--cloud:#d6dee8;--cloudE:#7c8da1;--halo:#0b1622}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.1;margin:0 0 12px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 10px;font-weight:700}
+h3{font-size:18px;margin:0 0 6px;line-height:1.3}
+p{margin:0 0 10px}
+.lead{max-width:64ch;color:var(--mut);margin:0}
+header.band{padding-bottom:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;display:inline-flex;align-items:center;gap:10px;--tc:var(--ink);--on:var(--bg)}
+.tab svg{width:44px;height:18px;flex:none}
+.tab[data-t=cold]{--tc:var(--cold);--on:#fff}
+.tab[data-t=warm]{--tc:var(--warm);--on:#fff}
+.tab[data-t=cold] svg{color:var(--cold)}.tab[data-t=warm] svg{color:var(--warm)}
+.tab[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:var(--on)}
+.tab[aria-pressed=true] svg{color:var(--on)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:42px;padding:0 14px;border:0;background:var(--bg);font-weight:500;font-size:15px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small{font-weight:400;opacity:.75;margin-left:4px}
+.lab{font-weight:500;color:var(--mut);font-size:15px;margin-right:8px}
+.stage{padding-top:20px}
+.stage .in{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:920px){.stage .in{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%}
+.main{aspect-ratio:16/10;max-height:74vh;border-radius:12px}
+@media(max-width:600px){.main{aspect-ratio:4/3.3}.seg small{display:none}.seg button{padding:0 12px}}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.vb{border:2px solid var(--line);border-radius:10px;background:var(--soft);padding:0;overflow:hidden;text-align:center}
+.vb canvas{aspect-ratio:16/10}
+.vb span{display:block;padding:6px 4px;font-weight:500;font-size:15px}
+.vb[aria-pressed=true]{border-color:var(--ink)}
+.vb[aria-pressed=true] span{background:var(--ink);color:var(--bg)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin-top:12px}
+.ctl label{font-weight:500;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.ends{font-size:13px;color:var(--mut);white-space:nowrap}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:500;white-space:nowrap}
+aside .card{background:var(--soft);border-radius:12px;padding:16px 18px 10px;margin-bottom:12px}
+aside h3{font-size:15px;color:var(--mut);font-weight:500;margin-bottom:4px}
+#how,#pv{font-size:15.5px;margin:0 0 6px}
+#ph{font-size:22px;font-weight:700;line-height:1.25;margin:0 0 10px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.chip{background:var(--bg);border-radius:8px;padding:7px 10px;line-height:1.35}
+.chip b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.chip span{font-weight:700}
+#pn{font-size:14.5px;color:var(--mut)}
+.prof{display:block;width:100%;max-width:300px;height:auto;margin:2px 0 6px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.rules{background:var(--soft)}
+.big{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.4;margin:4px 0 14px;max-width:44ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 18px;padding:0;list-style:none}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{background:var(--bg);border-radius:12px;padding:16px 16px 8px}
+.steps svg{width:100%;height:76px;display:block;margin-bottom:8px}
+.steps p{font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{background:var(--bg);border-radius:12px;padding:16px}
+.two ul,.two ol{margin:0;padding-left:1.3em}.two li{margin-bottom:6px;font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead th{font-size:16px;border-bottom:2px solid var(--ink)}
+thead svg{width:44px;height:18px;vertical-align:-3px;margin-left:6px}
+tbody th{font-weight:500;color:var(--mut);white-space:nowrap;width:7em}
+.tw{background:var(--bg);border-radius:12px;padding:4px 16px 8px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:3px 0}.stack td{display:flow-root;padding-inline-start:5.5em}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;font-weight:700}.stack tbody th{color:var(--ink);font-weight:700;font-size:16px}}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,32px);margin-top:16px;align-items:start}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}}
+.qbox canvas,.opt canvas{aspect-ratio:16/10;border-radius:8px}
+#qt{font-weight:500;font-size:17px}
+#qp{margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 12px}
+#qp[hidden]{display:none}
+#qp p{font-size:14px;color:var(--mut);margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{position:relative;border:2.5px solid var(--line);border-radius:12px;padding:0;background:var(--soft);overflow:hidden}
+.opt b{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:15px;background:var(--bg);border-radius:6px;padding:0 7px;line-height:1.4}
+.opt{padding-bottom:26px}
+.cap{text-align:center;font-size:14px;color:var(--mut);margin:4px 0 0}
+#qp p.cap{text-align:center}
+.opt.ok{border-color:var(--rain)}.opt.no{border-color:var(--warm)}
+#fb{min-height:3.2em;margin:12px 0 10px;font-size:16px}
+#fb strong.y{color:var(--rain)}#fb strong.n{color:var(--warm)}
+.qrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#score{color:var(--mut);font-size:15px}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1><a href="../index.html" aria-label="返回主页" title="返回主页" style="color:inherit;text-decoration:none;display:inline-block;padding-right:.5em">‹</a>锋面三视图：从平面到垂直</h1>
+<p class="lead">天气图上的锋线，只是锋面在某个高度上的"切口"。拖动视角，看同一个锋面从俯视图转成立体图，再沿 AB 切成剖面图；切换 850、700、500hPa，看高空锋线为什么总偏向冷气团一侧，以及 P 地上空的锋面有多高。</p>
+<div class="bar">
+<div class="tabs" role="group" aria-label="锋的类型">
+<button class="tab" data-t="cold" aria-pressed="true"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M1 14H43" stroke="currentColor" stroke-width="2.5"/><path d="M4 14l5-9 5 9zM17 14l5-9 5 9zM30 14l5-9 5 9z" fill="currentColor"/></svg>冷锋</button>
+<button class="tab" data-t="warm" aria-pressed="false"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M1 14H43" stroke="currentColor" stroke-width="2.5"/><path d="M4 14a5 5 0 0 1 10 0zM17 14a5 5 0 0 1 10 0zM30 14a5 5 0 0 1 10 0z" fill="currentColor"/></svg>暖锋</button>
+<button class="tab" data-t="stat" aria-pressed="false"><svg viewBox="0 0 44 18" aria-hidden="true"><path d="M1 9H15.5" stroke="var(--cold)" stroke-width="2.5"/><path d="M15.5 9H28.5" stroke="var(--warm)" stroke-width="2.5"/><path d="M28.5 9H43" stroke="var(--cold)" stroke-width="2.5"/><path d="M4 9l4.5-8 4.5 8zM31 9l4.5-8 4.5 8z" fill="var(--cold)"/><path d="M17 9a5 5 0 0 0 10 0z" fill="var(--warm)"/></svg>准静止锋</button>
+</div>
+<div><span class="lab">高空锋线</span><span class="seg" role="group" aria-label="高空锋线所在等压面" id="lvs"><button data-l="0" aria-pressed="false">850hPa<small>约1.5km</small></button><button data-l="1" aria-pressed="true">700hPa<small>约3km</small></button><button data-l="2" aria-pressed="false">500hPa<small>约5.5km</small></button></span></div>
+</div>
+</div></header>
+
+<section class="band stage" aria-label="三视图演示"><div class="in">
+<div>
+<canvas class="main" id="main" role="img" aria-label="锋面示意图，随视角在俯视图、立体图、剖面图之间变化"></canvas>
+<div class="views">
+<button class="vb" data-v="0" aria-pressed="false"><canvas></canvas><span>俯视图</span></button>
+<button class="vb" data-v="1" aria-pressed="true"><canvas></canvas><span>立体图</span></button>
+<button class="vb" data-v="2" aria-pressed="false"><canvas></canvas><span>剖面图</span></button>
+</div>
+<div class="ctl">
+<label for="view">视角</label>
+<input type="range" id="view" min="0" max="2" step="0.01" value="1">
+<span class="ends">俯视 · 立体 · 剖面</span>
+<label for="pos" id="posl">锋的位置</label>
+<input type="range" id="pos" min="0" max="1" step="0.005" value="0.62">
+<button class="btn" id="play" type="button">播放移动</button>
+</div>
+<p class="note">示意图：A 在西、B 在东，竖直方向放大了几十倍；等压面近似看作水平面。实际锋面非常平缓，坡度只有约百分之一或更小。</p>
+</div>
+<aside>
+<div class="card"><h3>怎么读这张图</h3><p id="how"></p></div>
+<div class="card"><h3>P 地上空</h3><p id="pv"></p>
+<svg class="prof" id="prof" viewBox="0 0 300 190" role="img" aria-label="P 地气温随高度变化曲线"></svg></div>
+<div class="card"><h3>P 地此刻的天气</h3>
+<p id="ph"></p>
+<div class="chips"><div class="chip"><b>气温</b><span id="cT"></span></div><div class="chip"><b>气压</b><span id="cP"></span></div><div class="chip"><b>天气</b><span id="cW"></span></div></div>
+<p id="pn"></p>
+</div>
+</aside>
+</div></section>
+
+<section class="band rules" id="rules"><div class="in">
+<h2>从平面到垂直：四步读懂一条锋</h2>
+<p class="big">冷气团永远在锋面下方，锋面向冷气团一侧抬升；所以越高处的锋线，越偏向冷气团一侧。</p>
+<ol class="steps">
+<li><svg viewBox="0 0 200 76" aria-hidden="true"><rect x="0" y="6" width="100" height="64" fill="var(--cold)" opacity=".16"/><rect x="100" y="6" width="100" height="64" fill="var(--warm)" opacity=".14"/><path d="M100 6V70" stroke="var(--cold)" stroke-width="3"/><path d="M100 18l13 7-13 7zM100 44l13 7-13 7z" fill="var(--cold)"/><text x="50" y="43" text-anchor="middle" font-size="15" fill="var(--cold)">冷</text><text x="150" y="43" text-anchor="middle" font-size="15" fill="var(--warm)">暖</text></svg><h3>看符号，定冷暖</h3><p>符号画在哪侧，锋就往哪侧移动。冷锋三角朝暖气团，暖锋半圆朝冷气团；准静止锋三角指暖、半圆指冷。</p></li>
+<li><svg viewBox="0 0 200 76" aria-hidden="true"><path d="M10 68H190" stroke="var(--earth)" stroke-width="3"/><path d="M130 68Q115 40 60 8L10 8V68Z" fill="var(--cold)" opacity=".25"/><path d="M130 68Q115 40 60 8" stroke="var(--ink)" stroke-width="2.5" fill="none"/><text x="40" y="52" font-size="14" fill="var(--cold)">冷</text><text x="155" y="34" font-size="14" fill="var(--warm)">暖</text></svg><h3>画锋面</h3><p>从地面锋线出发，向冷气团一侧往上斜，冷气团呈楔形压在下面。冷锋画陡，暖锋、准静止锋画缓。</p></li>
+<li><svg viewBox="0 0 200 76" aria-hidden="true"><path d="M10 68H190" stroke="var(--earth)" stroke-width="3"/><path d="M140 68Q122 40 64 8" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M10 38H190" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".6"/><circle cx="106" cy="38" r="4.5" fill="var(--ink)"/><path d="M106 38V68" stroke="var(--ink)" stroke-dasharray="2 3"/><path d="M110 61H136" stroke="var(--ink)" stroke-width="1.6"/><path d="M110 61l6-3v6zM136 61l-6-3v6z" fill="var(--ink)"/><text x="12" y="33" font-size="12" fill="var(--mut)">700hPa</text></svg><h3>找高空锋线</h3><p>用 700hPa 等压面去切锋面，交点投到地面，就是 700hPa 锋线。它在地面锋线的冷气团一侧：冷锋偏后，暖锋偏前。</p></li>
+<li><svg viewBox="0 0 200 76" aria-hidden="true"><path d="M10 68H190" stroke="var(--earth)" stroke-width="3"/><path d="M140 68Q122 40 64 8" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M158 62Q138 44 118 22" stroke="var(--warm)" stroke-width="2.5" fill="none"/><path d="M118 22l0 10 8-6z" fill="var(--warm)"/><ellipse cx="114" cy="24" rx="20" ry="9" fill="var(--cloud)" stroke="var(--cloudE)"/><path d="M100 35v28M110 35v28M120 38v25" stroke="var(--rain)" stroke-width="2" stroke-dasharray="3 4"/></svg><h3>添气流与云雨</h3><p>暖气团沿锋面上升、冷却成云致雨。雨区落在冷气团一侧：冷锋在锋后，暖锋在锋前。</p></li>
+</ol>
+
+<h3>同一样东西，在三种视图里</h3>
+<div class="tw scroll"><table class="stack">
+<thead><tr><th>对象</th><th>俯视图（天气图）</th><th>立体图</th><th>剖面图</th></tr></thead>
+<tbody>
+<tr><th>地面锋线</th><td>带三角或半圆的线</td><td>锋面与地面的交线</td><td>锋面线落地的那一点</td></tr>
+<tr><th>高空锋线</th><td>虚线，在地面锋线的冷气团一侧</td><td>锋面与等压面（如 700hPa）的交线</td><td>锋面线与该高度水平线的交点</td></tr>
+<tr><th>锋面</th><td>看不见，只看到各高度的锋线，像一组等高线</td><td>一块倾斜的"板"</td><td>一条斜线</td></tr>
+<tr><th>冷气团</th><td>锋线的一侧</td><td>锋面下方的楔形</td><td>斜线下方的三角形</td></tr>
+<tr><th>雨区</th><td>锋线冷气团一侧的条带</td><td>云下的雨幕</td><td>锋面下方的雨线</td></tr>
+</tbody></table></div>
+
+<div class="two">
+<div><h3>某地上空有没有锋面？</h3><ul>
+<li>在地面锋线的暖气团一侧：上空没有锋面，整层都是暖气团。</li>
+<li>在地面锋线和 700hPa 锋线之间：锋面就在头顶，高度在 0～3 km 之间；越靠近地面锋线，锋面越低。</li>
+<li>在 700hPa 锋线的冷气团一侧：3 km 高度还是冷气团，锋面更高。</li>
+<li>探空气温曲线上，气温随高度<strong>升高</strong>的那一段（逆温）就是锋面所在的高度。</li></ul></div>
+<div><h3>高考题怎么用：以"高空锋线 + 气温曲线"类题为例</h3><ol>
+<li>由季节、冷空气南下等信息定锋的类型：冬半年冷空气自西北推进，是冷锋。</li>
+<li>冷锋的冷气团在西侧，锋面自东向西抬升，700hPa 锋线落在地面锋线的西侧（偏后）。</li>
+<li>机场在 700hPa 锋线东侧，气温曲线在约 2 km 处出现逆温：锋面在机场上空约 2 km，低于 3 km，所以机场位于地面锋线与 700hPa 锋线之间，处在冷气团楔中。</li>
+<li>据此选剖面：锋面西高东低，机场在锋面下方、地面锋线西侧，云层沿锋面分布。</li></ol>
+<p class="note">"偏后"是锋面倾斜带来的几何结果：锋面向冷气团一侧抬升，交线自然落在冷气团一侧。</p></div>
+</div>
+<div class="two">
+<div><h3>剖面图变俯视图</h3><ul>
+<li>先找楔形的冷气团，锋面朝它倾斜。</li>
+<li>再看箭头：冷气团主动推进是冷锋，暖气团主动爬升是暖锋，两股气流相向是准静止锋。</li>
+<li>斜线与某高度水平线的交点，向下投影到地面，就是该高度锋线在天气图上的位置。</li></ul></div>
+<div><h3>最常见的错</h3><ul>
+<li>把高空锋线当成地面锋线，忘了地面锋线还在它的暖气团一侧。</li>
+<li>暖锋的高空锋线也画到后方。暖锋的冷气团在前，高空锋线是偏前的。</li>
+<li>剖面里把锋面画成向暖气团一侧倾斜。冷空气密度大，只会在下面。</li>
+<li>把冷锋的雨画在锋前。冷锋雨区主要在锋后，暖锋才在锋前。</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="compare"><div class="in">
+<h2>三种锋，一张表对比</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>项目</th><th>冷锋<svg viewBox="0 0 44 18" aria-hidden="true"><path d="M1 14H43" stroke="var(--cold)" stroke-width="2.5"/><path d="M4 14l5-9 5 9zM17 14l5-9 5 9zM30 14l5-9 5 9z" fill="var(--cold)"/></svg></th><th>暖锋<svg viewBox="0 0 44 18" aria-hidden="true"><path d="M1 14H43" stroke="var(--warm)" stroke-width="2.5"/><path d="M4 14a5 5 0 0 1 10 0zM17 14a5 5 0 0 1 10 0zM30 14a5 5 0 0 1 10 0z" fill="var(--warm)"/></svg></th><th>准静止锋<svg viewBox="0 0 44 18" aria-hidden="true"><path d="M1 9H15.5" stroke="var(--cold)" stroke-width="2.5"/><path d="M15.5 9H28.5" stroke="var(--warm)" stroke-width="2.5"/><path d="M28.5 9H43" stroke="var(--cold)" stroke-width="2.5"/><path d="M4 9l4.5-8 4.5 8zM31 9l4.5-8 4.5 8z" fill="var(--cold)"/><path d="M17 9a5 5 0 0 0 10 0z" fill="var(--warm)"/></svg></th></tr></thead>
+<tbody>
+<tr><th>谁主动</th><td>冷气团主动推向暖气团</td><td>暖气团主动移向冷气团</td><td>冷暖势均力敌，锋来回摆动</td></tr>
+<tr><th>锋面坡度</th><td>较陡</td><td>较缓</td><td>较缓</td></tr>
+<tr><th>高空锋线</th><td>在地面锋线后方，偏得较少</td><td>在地面锋线前方，偏得较多</td><td>在地面锋线的冷气团一侧</td></tr>
+<tr><th>主要云</th><td>积雨云，高耸</td><td>雨层云、高层云、卷云，向锋前铺开</td><td>雨层云为主，范围广</td></tr>
+<tr><th>雨区位置</th><td>窄，主要在锋后</td><td>宽，在锋前</td><td>宽，在冷气团一侧</td></tr>
+<tr><th>降水特点</th><td>强度大、历时短，常伴大风降温</td><td>连续性降水，强度小、历时长</td><td>阴雨连绵，持续时间长</td></tr>
+<tr><th>过境前</th><td>暖气团控制：气温高、气压低、晴朗</td><td>冷气团控制：气温低、气压高、晴朗</td><td rowspan="3">很少"过境"，锋附近冷气团一侧长期阴雨；暖气团一侧多晴</td></tr>
+<tr><th>过境时</th><td>阴天、大风、雨雪、降温</td><td>连续性降水</td></tr>
+<tr><th>过境后</th><td>气温下降、气压升高、转晴</td><td>气温升高、气压降低、转晴</td></tr>
+<tr><th>我国实例</th><td>北方夏季暴雨、冬季寒潮、春季沙尘暴</td><td>单独出现较少，常与冷锋一起组成锋面气旋</td><td>江淮准静止锋（梅雨）、昆明准静止锋（贵阳冬季阴雨）、天山准静止锋</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band rules" id="quiz"><div class="in">
+<h2>练一练：从平面推到垂直</h2>
+<div class="seg" role="group" aria-label="题型" id="qmode"><button data-m="exam" aria-pressed="true">高空锋线 + 气温曲线</button><button data-m="basic" aria-pressed="false">锋线符号 ⇄ 剖面</button></div>
+<div class="quiz">
+<div class="qbox"><p id="qt"></p><canvas id="qcv" role="img" aria-label="题目图"></canvas><p class="cap" id="c1">图 1</p><div id="qp"><svg class="prof" id="qprof" viewBox="0 0 300 190" role="img" aria-label="机场上空气温随高度变化曲线"></svg><p class="cap">图 2　机场上空气温随高度的变化（示意）</p></div></div>
+<div>
+<div class="opts">
+<button class="opt" data-i="0"><canvas></canvas><b>①</b></button>
+<button class="opt" data-i="1"><canvas></canvas><b>②</b></button>
+<button class="opt" data-i="2"><canvas></canvas><b>③</b></button>
+<button class="opt" data-i="3"><canvas></canvas><b>④</b></button>
+</div>
+<p id="fb" aria-live="polite"></p>
+<div class="qrow"><button class="btn" id="next" type="button">下一题</button><span id="score"></span></div>
+</div>
+</div>
+</div></section>
+
+<footer class="band"><div class="in">图为教学示意：锋面坡度、云的高度都做了夸张处理，等压面按水平面处理，气温曲线数值仅示意；雨区位置按高中地理教材的典型模式绘制，真实天气会更复杂。</div></footer>
+
+<script>
+{
+const Y=0.6,H=0.55,PX=0.1,PY=0.25,TOP=6;
+const LV=[{n:'850hPa',km:1.5},{n:'700hPa',km:3},{n:'500hPa',km:5.5}];
+const zOf=km=>km/TOP*H,kmOf=z=>z/H*TOP;
+const CFG={
+ cold:{cs:-1,rng:[-0.45,0.6],rain:[-0.35,0.03],dx:0.05,cn:'积雨云',off:'偏后',
+  xs:(z,f)=>f-(0.6*z+0.35*z*z),
+  cl:[[0.06,0.07,'cb'],[0.15,0.08,'cb'],[0.25,0.085,'cb'],[0.35,0.085,'cb'],[0.45,0.08,'cb'],[0.52,0.065,'st',0.18]]},
+ warm:{cs:1,rng:[-0.65,0.4],rain:[-0.02,0.55],dx:-0.07,cn:'雨层云',off:'偏前',
+  xs:(z,f)=>f+1.9*z,
+  cl:[[0.05,0.075,'st'],[0.1,0.075,'st'],[0.16,0.07,'st'],[0.22,0.065,'st'],[0.29,0.06,'st'],[0.36,0.05,'ci'],[0.43,0.045,'ci']]},
+ stat:{cs:1,rng:[-0.2,0.35],rain:[0,0.7],dx:-0.06,cn:'雨层云',off:'偏向冷侧',
+  xs:(z,f)=>f+1.6*z,
+  cl:[[0.04,0.075,'st'],[0.09,0.08,'st'],[0.15,0.08,'st'],[0.21,0.075,'st'],[0.27,0.065,'st'],[0.33,0.055,'ci']]}
+};
+const HOW={
+ cold:['蓝色三角是地面锋线，三角指向移动方向（东侧的暖气团）。虚线是各高度的高空锋线，全都在地面锋线西侧的冷气团一侧，所以冷锋的高空锋线"偏后"；越高偏得越远。',
+  '锋面是一块向冷气团一侧倾斜的斜板。用水平的等压面（灰色平面）去切它，交线就是高空锋线。冷锋锋面陡，暖气团被猛烈抬升成积雨云，雨区主要在锋后。',
+  '沿 AB 切开：冷气团呈楔形在下。锋面线与 700hPa 水平线的交点，向下投到地面，就是 700hPa 锋线的位置，在地面锋线后方。P 若在两者之间，头顶锋面低于 3 km。'],
+ warm:['红色半圆是地面锋线，指向移动方向（东侧的冷气团）。暖锋的冷气团在前方，所以高空锋线"偏前"；锋面平缓，偏得比冷锋远得多。雨区宽，在锋前。',
+  '暖气团沿冷气团的"斜坡"缓慢爬升。锋面平缓，同一个等压面切出的高空锋线离地面锋线很远；云从锋线向前铺开：雨层云、高层云、卷云。',
+  '沿 AB 切开：冷气团仍在锋面下方，只是楔子在前方。锋面平缓，所以锋前很远的地方头顶就已有锋面，越靠近地面锋线锋面越低。'],
+ stat:['红半圆与蓝三角交替且朝向相反：三角指向暖气团，半圆指向冷气团。高空锋线同样落在冷气团一侧。锋很少移动，雨带宽而稳定。',
+  '冷暖气团势均力敌，锋面平缓并来回摆动。冷气团一侧上空长期有锋面，暖空气沿锋面持续爬升，云雨区宽广。',
+  '冷气团楔在下方，两股气流相向。冷气团一侧的地方上空都有锋面和逆温，阴雨连绵，如江淮梅雨、贵阳冬季阴雨。']
+};
+const WX={
+ cold:[{ph:'冷锋过境前',T:'较高',P:'较低',W:'晴朗',n:'P 地处在锋前，受暖气团控制。'},
+  {ph:'冷锋过境时',T:'骤降',P:'上升',W:'大风、雨雪',n:'暖气团被冷气团猛烈抬升，P 地处在锋后的窄雨区里。'},
+  {ph:'冷锋过境后',T:'下降',P:'升高',W:'转晴',n:'锋已经过去，P 地改受冷气团控制，天高云淡。'}],
+ warm:[{ph:'暖锋过境前',T:'较低',P:'较高',W:'晴朗',n:'P 地受冷气团控制，远处高空可能先出现卷云。'},
+  {ph:'暖锋将过境',T:'逐渐升高',P:'下降',W:'连续性降水',n:'雨区在锋前：地面锋线还没到，P 地已经开始下绵绵细雨。'},
+  {ph:'暖锋过境后',T:'升高',P:'降低',W:'转晴',n:'P 地改受暖气团控制，天气转暖。'}],
+ stat:[null,{ph:'P 地在锋的冷气团一侧',T:'偏低',P:'较高',W:'阴雨连绵',n:'冷暖势均力敌，锋面来回摆动，雨区宽、持续久，如江淮梅雨、贵阳"天无三日晴"。'},
+  null,{ph:'P 地在锋的暖气团一侧',T:'偏高',P:'较低',W:'晴或少云',n:'一锋之隔差别很大：冬季昆明晴暖，而锋另一侧的贵阳阴冷多雨。'}]
+};
+const NAMES=['bg','soft','line','ink','mut','cold','warm','rain','sky1','sky2','ground','earth','cloud','cloudE','halo'];
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const K={};
+const pal=()=>{for(const n of NAMES){probe.style.color='var(--'+n+')';K[n]=getComputedStyle(probe).color;}};
+const cl01=v=>Math.max(0,Math.min(1,v));
+
+const surf=(C,f)=>{const p=[];p.side=false;const n=44;for(let i=0;i<=n;i++){const z=i*H/n,x=C.xs(z,f);if(x<-1||x>1){const q=p[p.length-1],e=x>1?1:-1,r=(e-q[0])/(x-q[0]);p.push([e,q[1]+(z-q[1])*r]);p.side=true;break;}p.push([x,z]);}return p;};
+const xAt=(sp,z)=>{for(let i=1;i<sp.length;i++){const a=sp[i-1],b=sp[i];if(z>=a[1]&&z<=b[1])return a[0]+(b[0]-a[0])*(z-a[1])/((b[1]-a[1])||1);}return null;};
+const hAt=(sp,x)=>{for(let i=1;i<sp.length;i++){const a=sp[i-1],b=sp[i];if(a[0]!==b[0]&&(x-a[0])*(x-b[0])<=0)return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return null;};
+// front height (km) above canonical x: null = warm side (no front), Infinity = above the box
+const frontKm=(type,f,x)=>{const C=CFG[type];if((x-f)*C.cs<=0)return null;const h=hAt(surf(C,f),x);return h===null?Infinity:kmOf(h);};
+
+function render(cv,st,o){
+ o=o||{};
+ const rc=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+ const w=Math.max(1,Math.round(rc.width)),h=Math.max(1,Math.round(rc.height));
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ const C=CFG[st.type],s=st.s||1,f=st.xf,t=st.t,cs=C.cs,mini=!!o.mini,quiz=!!o.quiz,plain=!!o.plain,lv=o.lv===undefined?-1:o.lv;
+ const eD=t<1?90-62*t:28*(2-t),el=eD*Math.PI/180,az=-32*Math.sin(Math.PI*t/2)*Math.PI/180;
+ const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ const y0=-Y*Math.min(1,2-t);
+ const raw=(x,y,z)=>{const xr=x*ca-y*sa,yr=x*sa+y*ca;return[xr,z*ce+yr*se];};
+ let a=1e9,b=-1e9,c=1e9,d=-1e9;
+ for(const x of[-1,1])for(const y of[y0,Y])for(const z of[-0.05,H+0.06]){const q=raw(x,y,z);a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1]);}
+ const padX=mini?0.1:(o.axis?0.42:0.3),padY=mini?0.08:0.22,k=Math.min(w/(b-a+padX),h/(d-c+padY));
+ const ox=w/2-(a+b)/2*k+(o.axis?k*0.05:0),oy=h/2+(c+d)/2*k;
+ const P=(x,y,z,nf)=>{const q=raw(nf?x:s*x,y,z);return[ox+q[0]*k,oy-q[1]*k];};
+ const path=(pts,nf)=>{g.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1],p[2],nf);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});};
+ const fill=(pts,col,al,nf)=>{if(al<=0.005)return;path(pts,nf);g.closePath();g.globalAlpha=al;g.fillStyle=col;g.fill();g.globalAlpha=1;};
+ const line=(pts,col,wd,al,dash,nf)=>{if(al<=0.005||pts.length<2)return;path(pts,nf);g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=wd;g.lineJoin='round';g.lineCap='round';g.setLineDash(dash||[]);g.stroke();g.setLineDash([]);g.globalAlpha=1;};
+ const head=(q1,q2,col,wd,al)=>{const dx=q2[0]-q1[0],dy=q2[1]-q1[1],L=Math.hypot(dx,dy);if(L<0.5)return;const ux=dx/L,uy=dy/L,hs=wd*3.4;g.beginPath();g.moveTo(q2[0]+ux*hs*0.6,q2[1]+uy*hs*0.6);g.lineTo(q2[0]-ux*hs+uy*hs*0.65,q2[1]-uy*hs-ux*hs*0.65);g.lineTo(q2[0]-ux*hs-uy*hs*0.65,q2[1]-uy*hs+ux*hs*0.65);g.closePath();g.globalAlpha=al;g.fillStyle=col;g.fill();g.globalAlpha=1;};
+ const arrow=(pts,col,wd,al)=>{pts=pts.filter(p=>Math.abs(p[0])<=0.97);if(pts.length<2||al<=0.01)return;line(pts,col,wd,al);head(P(...pts[pts.length-2]),P(...pts[pts.length-1]),col,wd,al);};
+ const dot=(q,r,col,al)=>{if(al<=0.01)return;g.globalAlpha=al;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fillStyle=col;g.fill();g.lineWidth=2;g.strokeStyle=K.halo;g.stroke();g.globalAlpha=1;};
+ const lw=mini?0.6:1;
+ const aSide=cl01(1.9*(1-se)),aPlan=cl01((se-0.8)*5),surfA=cl01((1-se)*3),wxV=cl01((90-eD)/45);
+ const sp=surf(C,f),ec=cs,ew=-cs;
+ const lvz=LV.map(l=>zOf(l.km)),lvx=lvz.map(z=>xAt(sp,z));
+
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,K.sky1);gr.addColorStop(1,K.sky2);g.fillStyle=gr;g.fillRect(0,0,w,h);
+ fill([[-1,y0,0],[1,y0,0],[1,Y,0],[-1,Y,0]],K.ground,1,true);
+ fill([[-1,y0,0],[1,y0,0],[1,y0,-0.05],[-1,y0,-0.05]],K.earth,1,true);
+ fill([[-1,y0,0],[-1,Y,0],[-1,Y,-0.05],[-1,y0,-0.05]],K.earth,0.7,true);
+ if(!plain){
+  fill([[ec,y0,0],[f,y0,0],[f,Y,0],[ec,Y,0]],K.cold,0.3);
+  fill([[ew,y0,0],[f,y0,0],[f,Y,0],[ew,Y,0]],K.warm,0.14);
+  const r0=Math.max(-1,f+C.rain[0]),r1=Math.min(1,f+C.rain[1]);
+  fill([[r0,y0,0],[r1,y0,0],[r1,Y,0],[r0,Y,0]],K.rain,0.28);
+ }
+ if(t<1.99)line([[-1,0,0],[1,0,0]],K.ink,1.6*lw,cl01((2-t)*3)*0.8,[6,5],true);
+ // surface front line and symbols
+ const rr=0.045;
+ if(!o.noFront)[-0.5,-0.3,-0.1,0.1,0.3,0.5].forEach((yc,i)=>{
+  if(yc+0.1<y0)return;
+  const kind=st.type==='cold'?'tri':st.type==='warm'?'semi':(i%2?'semi':'tri');
+  const col=kind==='tri'?K.cold:K.warm;
+  const dn=st.type==='stat'?(kind==='tri'?-cs:cs):1;
+  line([[f,Math.max(y0,yc-0.1),0],[f,Math.min(Y,yc+0.1),0]],col,3*lw,1);
+  if(yc-rr<y0)return;
+  let pts;
+  if(kind==='tri')pts=[[f,yc-rr,0],[f+dn*1.5*rr,yc,0],[f,yc+rr,0]];
+  else{pts=[];for(let j=0;j<=12;j++){const ph=Math.PI*j/12;pts.push([f+dn*rr*Math.sin(ph),yc-rr*Math.cos(ph),0]);}}
+  fill(pts,col,1);
+ });
+ if(!quiz){
+  const aa=cl01(se*2.2),yy=0.12;
+  if(st.type==='cold')arrow([[f-0.4,yy,0],[f-0.1,yy,0]],K.cold,3.5,aa);
+  else if(st.type==='warm')arrow([[f-0.4,yy,0],[f-0.1,yy,0]],K.warm,3.5,aa);
+  else{arrow([[f-0.36,yy,0],[f-0.1,yy,0]],K.warm,3,aa);arrow([[f+0.36,yy,0],[f+0.1,yy,0]],K.cold,3,aa);}
+ }
+ // offset bracket between surface front and selected upper front
+ const xl=lv>=0?lvx[lv]:null;
+ let brk=null;
+ if(o.help&&xl!==null){const yb=Math.max(y0+0.03,-0.45);const p1=P(f,yb,0),p2=P(xl,yb,0);line([[f,yb,0],[xl,yb,0]],K.ink,1.6,0.85);head(p2,p1,K.ink,1.6,0.85);head(p1,p2,K.ink,1.6,0.85);brk=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];}
+ // cut face
+ const cold2=[[ec,0],...sp];if(!sp.side)cold2.push([ec,H]);
+ const warm2=[[ew,0],...sp];if(sp.side)warm2.push([ec,H]);warm2.push([ew,H]);
+ fill(warm2.map(p=>[p[0],y0,p[1]]),K.warm,0.2);
+ fill(cold2.map(p=>[p[0],y0,p[1]]),K.cold,0.3);
+ const bo=0.4*(mini?0.7:1);
+ for(const x of[-1,1]){line([[x,Y,0],[x,Y,H]],K.mut,lw,bo,null,true);line([[x,y0,0],[x,y0,H]],K.mut,lw,bo,null,true);line([[x,y0,H],[x,Y,H]],K.mut,lw,bo,null,true);}
+ line([[-1,y0,H],[1,y0,H]],K.mut,lw,bo,null,true);line([[-1,Y,H],[1,Y,H]],K.mut,lw,bo,null,true);
+ // selected isobaric plane
+ if(lv>=0){const z=lvz[lv];fill([[-1,y0,z],[1,y0,z],[1,Y,z],[-1,Y,z]],K.ink,0.07*surfA,true);line([[-1,y0,z],[1,y0,z],[1,Y,z],[-1,Y,z],[-1,y0,z]],K.ink,lw,0.3*surfA,null,true);line([[-1,y0,z],[1,y0,z]],K.ink,1.2*lw,0.6*aSide,[5,5],true);}
+ // front surface
+ const sf=sp.map(p=>[p[0],y0,p[1]]),sb=sp.map(p=>[p[0],Y,p[1]]).reverse();
+ fill([...sf,...sb],K.ink,0.1*surfA);
+ line(sp.map(p=>[p[0],Y,p[1]]),K.ink,1.2*lw,0.45*surfA);
+ 
+ // upper-level front lines (contours of the front surface)
+ LV.forEach((l,i)=>{if(!o.allLv&&i!==lv)return;const x=lvx[i];if(x===null)return;const z=lvz[i],sel=i===lv;
+  line([[x,y0,z],[x,Y,z]],K.ink,(sel?2.6:1.1)*lw,sel?0.95:0.4,sel?[8,5]:[4,4]);});
+ // P column
+ let pTop=null;
+ if(o.P){const px=o.P.x,pk=frontKm(st.type,f,px);
+  if(!quiz)line([[px,PY,0],[px,PY,H]],K.ink,1.4*lw,0.55,[3,4]);
+  if(pk!==null&&pk!==Infinity&&!quiz&&!mini)pTop=P(px,PY,zOf(pk));
+  dot(P(px,PY,0),mini?3:6,K.ink,1);}
+ // clouds and rain
+ if(!plain){
+  const items=[],rows=[-0.42,0.02,0.44];
+  C.cl.forEach((c0,i)=>{const z=c0[0],x=C.xs(z,f)+(c0[3]!==undefined?c0[3]:C.dx);if(Math.abs(x)>0.97)return;
+   rows.forEach((ry,j)=>{const y=ry+(((i*37+j*13)%7)-3)*0.012;if(y<y0-0.02)return;items.push({x,y,z,r:c0[1],k:c0[2],dp:(s*x*sa+y*ca)*ce-z*se});});});
+  items.sort((p,q)=>q.dp-p.dp);
+  const cA=0.32+0.68*wxV;
+  for(const it of items){const q=P(it.x,it.y,it.z),R=it.r*k*0.85;
+   const sh=it.k==='cb'?[[0,0,R,R],[-0.75*R,0.3*R,0.7*R,0.7*R],[0.75*R,0.3*R,0.7*R,0.7*R],[0,-0.55*R,0.68*R,0.68*R]]:it.k==='st'?[[0,0,1.6*R,0.55*R],[-0.9*R,0.15*R,0.9*R,0.42*R],[0.9*R,0.15*R,0.9*R,0.42*R]]:[[0,0,1.8*R,0.28*R]];
+   g.globalAlpha=cA*(it.k==='ci'?0.7:1);
+   for(const pass of[0,1]){g.fillStyle=pass?K.cloud:K.cloudE;g.beginPath();for(const e of sh){const ex=e[2]+(pass?0:1),ey=e[3]+(pass?0:1);g.moveTo(q[0]+e[0]+ex,q[1]+e[1]);g.ellipse(q[0]+e[0],q[1]+e[1],ex,ey,0,0,Math.PI*2);}g.fill();}
+   g.globalAlpha=1;}
+  const rA=0.85*wxV;
+  if(rA>0.01){g.strokeStyle=K.rain;g.lineWidth=1.4*lw;g.setLineDash([3,4]);g.globalAlpha=rA;g.beginPath();
+   for(let x=f+C.rain[0]+0.02;x<=f+C.rain[1];x+=0.05){if(Math.abs(x)>0.98)continue;const hh=hAt(sp,x),cside=(x-f)*cs>0;const top=Math.max(0.06,Math.min(0.34,hh!==null?hh:(cside?H:0)));
+    for(const y of[-0.45,-0.15,0.15,0.45]){if(y<y0)continue;const yy=y+((Math.round(x*100)%5)-2)*0.01;const q1=P(x,yy,top),q2=P(x,yy,0);g.moveTo(q1[0],q1[1]);g.lineTo(q2[0],q2[1]);}}
+   g.stroke();g.setLineDash([]);g.globalAlpha=1;}
+ }
+ line(sf,K.ink,2.6*lw,aSide);
+ if(xl!==null){const z=lvz[lv];if(o.help)line([[xl,y0,z],[xl,y0,0]],K.ink,1.3,0.75*aSide,[2,4]);dot(P(xl,y0,z),mini?2.5:4.5,K.ink,aSide);}
+ if(pTop)dot(pTop,4,K.warm,cl01((1-se)*2.5));
+ if(aSide>0.01){
+  const yc=y0,aw=mini?2:3.2,up=(dz,zs)=>zs.map(z=>[C.xs(z,f)+dz,yc,z]);
+  let red,blue;
+  if(st.type==='cold'){blue=[[f-0.62,yc,0.05],[f-0.14,yc,0.05]];red=[[f+0.42,yc,0.05],[f+0.13,yc,0.07],...up(0.08,[0.14,0.22,0.3,0.38,0.46])];}
+  else if(st.type==='warm'){red=[[f-0.5,yc,0.05],[f-0.12,yc,0.05],...up(-0.06,[0.06,0.12,0.18,0.24,0.3,0.36])];blue=[[f+0.3,yc,0.03],[f+0.55,yc,0.03]];}
+  else{red=[[f-0.5,yc,0.05],[f-0.1,yc,0.05],...up(-0.05,[0.05,0.1,0.15,0.2,0.26,0.32])];blue=[[f+0.66,yc,0.035],[f+0.3,yc,0.035]];}
+  arrow(red,K.warm,aw,aSide);arrow(blue,K.cold,aw,aSide);
+ }
+ if(mini)return;
+ // labels
+ const fs=w<520?13:15;
+ const text=(tx,q,col,al,dx,dy,align,sz)=>{if(al<=0.02)return;g.globalAlpha=al;g.font='700 '+(sz||fs)+'px "Noto Sans SC",system-ui,sans-serif';align=align||'center';g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=K.halo;const tw=g.measureText(tx).width,lo=align==='left'?0:align==='right'?tw:tw/2;let X=q[0]+(dx||0);X=Math.max(4+lo,Math.min(w-4-(tw-lo),X));const Yp=q[1]+(dy||0);g.strokeText(tx,X,Yp);g.fillStyle=col;g.fillText(tx,X,Yp);g.globalAlpha=1;};
+ text('A',P(-1,0,0,true),K.ink,1,-14,0);text('B',P(1,0,0,true),K.ink,1,14,0);
+ if(o.axis){const al=cl01((t-1.4)*3);if(al>0.02)for(const km of[1.5,3,5.5]){const q=P(-1,y0,zOf(km),true);g.globalAlpha=al;g.strokeStyle=K.mut;g.lineWidth=1;g.beginPath();g.moveTo(q[0]-6,q[1]);g.lineTo(q[0],q[1]);g.stroke();g.globalAlpha=1;text(km+' km',q,K.mut,al,-10,0,'right',12);}}
+ if(aPlan>0.02&&!quiz){const q=P(-1,Y,0,true);const x0=q[0]+16,y1=q[1]+14;g.globalAlpha=aPlan;g.strokeStyle=K.ink;g.lineWidth=2;g.beginPath();g.moveTo(x0,y1+26);g.lineTo(x0,y1+8);g.stroke();g.globalAlpha=1;head([x0,y1+26],[x0,y1+6],K.ink,2,aPlan);text('北',[x0,y1+38],K.ink,aPlan,0,0,'center',13);}
+ if(xl!==null){const z=lvz[lv],nm=LV[lv].n+' 锋线',sz=quiz?13:fs;
+  const aS=quiz?(t>1.5?1:0):cl01((t-1.4)*3);
+  text(nm,P(xl,y0+(Y-y0)*0.89,z),K.ink,1-aS,8,0,'left',sz);
+  const lft=(st.type==='cold')===(s>0);
+  text(nm,P(xl,y0,z),K.ink,aS,lft?-10:10,-12,lft?'right':'left',sz);}
+ if(o.P)text('P',P(o.P.x,PY,0),K.ink,1,10,quiz?-12:(-10*se+20*(1-se)),'left');
+ if(quiz)return;
+ if(!o.noFront)text('地面锋线',P(f,0.58,0),K.ink,aPlan,8,0,'left');
+ if(brk)text(C.off,brk,K.ink,cl01(se*3),0,13,'center',13);
+ const cm=st.type==='stat'?Math.min(0.88,f+0.8):(ec+f)/2,wm=(ew+f)/2,hc=hAt(sp,cm);
+ text('冷气团',P(cm,-0.3,Math.min(0.1,0.55*(hc!==null?hc:H))),K.cold,1);
+ text('暖气团',P(wm,-0.3,0.44),K.warm,1);
+ text('雨区',P(f+(C.rain[0]+C.rain[1])/2,-0.05,0.03),K.rain,1);
+ text(st.type==='stat'?'势均力敌':'移动方向',P(f-0.24,0.12,0),K.ink,aPlan,0,-16);
+ const sm=sp[Math.min(sp.length-1,Math.round(sp.length*0.82))];
+ text('锋面',P(sm[0],y0,sm[1]),K.ink,aSide,(st.type==='cold'?14:-14),-6,st.type==='cold'?'left':'right');
+ {const z=st.type==='cold'?0.5:0.12,x=C.xs(z,f)+(st.type==='cold'?0.24:-0.2);text(C.cn,P(x,y0,z+(st.type==='cold'?0.06:0.07)),K.mut,cl01((t-1.3)*3));}
+}
+
+// exam-paper style drawings (black line art, like the figures on a test paper)
+const setup=cv=>{const rc=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);const w=Math.max(1,Math.round(rc.width)),h=Math.max(1,Math.round(rc.height));if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return{g,w,h};};
+const ptxt=(g,tx,x,y,sz,align,col)=>{g.font='500 '+sz+'px "Noto Serif SC","Songti SC","SimSun","Noto Sans SC",serif';g.textAlign=align||'center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle=K.bg;g.strokeText(tx,x,y);g.fillStyle=col||K.ink;g.fillText(tx,x,y);};
+const openHead=(g,x1,y1,x2,y2,sz)=>{const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2-sz*Math.cos(a-0.45),y2-sz*Math.sin(a-0.45));g.lineTo(x2,y2);g.lineTo(x2-sz*Math.cos(a+0.45),y2-sz*Math.sin(a+0.45));g.stroke();};
+let dotPat=null,dotKey='';
+const pattern=g=>{const key=K.soft+K.mut;if(dotPat&&dotKey===key)return dotPat;const c=document.createElement('canvas');c.width=c.height=7;const x=c.getContext('2d');x.fillStyle=K.soft;x.fillRect(0,0,7,7);x.fillStyle=K.mut;x.fillRect(1,1,1.3,1.3);x.fillRect(4.5,4.5,1.3,1.3);dotPat=g.createPattern(c,'repeat');dotKey=key;return dotPat;};
+function examSec(cv,q){
+ const{g,w,h}=setup(cv),C=CFG[q.type],s=q.s,f=q.f,cs=C.cs;
+ g.fillStyle=K.bg;g.fillRect(0,0,w,h);
+ const k=w/2.5,base=h-34,VZ=Math.min(q.type==='cold'?2.6:1.3,(base-12)/((H+0.02)*k));
+ const X=x=>w/2+s*x*k,Z=z=>base-z*VZ*k;
+ const sp=surf(C,f).filter(p=>p[1]<=H);
+ const cold=q.type==='cold';
+ const bump=z=>0.018*Math.abs(Math.sin(z*41+1));
+ const inner=sp.filter(p=>p[1]>=(cold?0.03:0.012));
+ const outer=inner.map(p=>cold?[Math.max(-1,Math.min(1,p[0]-cs*(0.1+bump(p[1])))),p[1]]:[p[0],Math.min(H+0.02,p[1]+0.03+0.045*(1-p[1]/H)+bump(p[1]))]);
+ g.beginPath();inner.forEach((p,i)=>i?g.lineTo(X(p[0]),Z(p[1])):g.moveTo(X(p[0]),Z(p[1])));for(let i=outer.length-1;i>=0;i--)g.lineTo(X(outer[i][0]),Z(outer[i][1]));g.closePath();
+ g.fillStyle=pattern(g);g.fill();g.strokeStyle=K.ink;g.lineWidth=1;g.stroke();
+ // frontal surface drawn as a double line
+ g.strokeStyle=K.ink;g.lineWidth=1.6;g.lineJoin='round';
+ for(const off of[0,1]){g.beginPath();sp.forEach((p,i)=>{const x=X(p[0]+(cold?cs*0.028*off:0)),y=Z(Math.max(0,p[1]-(cold?0:0.018*off)));i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}
+ // cloud label
+ if(cold){const z=0.3,x=C.xs(z,f)-cs*0.055;ptxt(g,'云',X(x),Z(z+0.04),13);ptxt(g,'层',X(x),Z(z-0.04),13);}
+ else{const m=inner[Math.round(inner.length*0.45)]||inner[0];if(m)ptxt(g,'云层',X(m[0]),Z(m[1]+0.035),13);}
+ // air-flow arrows (thin, open heads)
+ g.strokeStyle=K.ink;g.lineWidth=1.3;
+ const arr=(x1,z1,x2,z2)=>{if(Math.abs(x1)>1.05||Math.abs(x2)>1.05)return;g.beginPath();g.moveTo(X(x1),Z(z1));g.lineTo(X(x2),Z(z2));g.stroke();openHead(g,X(x1),Z(z1),X(x2),Z(z2),7);};
+ if(cold){for(const z of[0.05,0.11,0.17]){const xf0=C.xs(z,f);arr(xf0+cs*0.36,z+0.03,xf0+cs*0.1,z-0.005);}
+  const a=C.xs(0.1,f)-cs*0.2,b=C.xs(0.42,f)-cs*0.17;arr(a,0.1,b,0.44);}
+ else{arr(f-cs*0.66,0.085,f-cs*0.34,0.09);
+  const z1=0.07,z2=Math.min(0.38,(cs>0?(0.95-f):(f+0.95))/(Math.abs(C.xs(1,0))));const p1=C.xs(z1,f),p2=C.xs(z2,f);arr(p1-cs*0.1,z1+0.07,p2-cs*0.1,z2+0.07);}
+ // ground, ends, airport
+ g.strokeStyle=K.ink;g.lineWidth=1.6;g.beginPath();g.moveTo(w*0.07,base);g.lineTo(w*0.93,base);g.stroke();
+ ptxt(g,'西',w*0.035,base,13);ptxt(g,'东',w*0.965,base,13);
+ const ax=X(q.px*s);g.beginPath();g.moveTo(ax,base);g.lineTo(ax,base-6);g.stroke();
+ g.beginPath();g.arc(ax,base-9,3,0,7);g.fillStyle=K.ink;g.fill();
+ ptxt(g,'机场',ax,base+15,13);
+}
+function examPlan(cv,q){
+ const{g,w,h}=setup(cv),C=CFG[q.type],s=q.s,sp=surf(C,q.f),xl=xAt(sp,zOf(LV[q.lv].km));
+ g.fillStyle=K.bg;g.fillRect(0,0,w,h);
+ const L=16,R=w-16,T=14,B=h-34,mx=x=>L+(x+1)/2*(R-L),my=y=>T+(Y-y)/(2*Y)*(B-T);
+ g.strokeStyle=K.ink;g.lineWidth=1.2;g.strokeRect(L,T,R-L,B-T);
+ g.strokeStyle=K.line;g.lineWidth=1;g.beginPath();for(let i=1;i<5;i++){const x=L+(R-L)*i/5;g.moveTo(x,T);g.lineTo(x,B);}for(let i=1;i<4;i++){const y=T+(B-T)*i/4;g.moveTo(L,y);g.lineTo(R,y);}g.stroke();
+ if(xl!==null){g.strokeStyle=K.mut;g.lineWidth=3.5;g.lineCap='round';g.beginPath();for(let i=0;i<=30;i++){const y=-Y+2*Y*i/30,x=s*xl+s*0.09*(y/Y)*(y/Y)+0.03*(y/Y);i?g.lineTo(mx(x),my(y)):g.moveTo(mx(x),my(y));}g.stroke();g.lineCap='butt';}
+ const ax=mx(q.px),ay=my(0);g.strokeStyle=K.ink;g.lineWidth=1.4;g.beginPath();g.arc(ax,ay,6.5,0,7);g.fillStyle=K.bg;g.fill();g.stroke();g.beginPath();g.moveTo(ax-3.5,ay);g.lineTo(ax+3.5,ay);g.moveTo(ax,ay-3.5);g.lineTo(ax,ay+3.5);g.stroke();
+ ptxt(g,'机场',ax+10,ay+1,13,'left');
+ const nx=R-16,ny=T+10;g.lineWidth=1.4;g.beginPath();g.moveTo(nx,ny+24);g.lineTo(nx,ny+4);g.stroke();g.beginPath();g.moveTo(nx,ny);g.lineTo(nx-5,ny+10);g.lineTo(nx,ny+7);g.closePath();g.fillStyle=K.ink;g.fill();ptxt(g,'北',nx-12,ny+6,12);
+ const ly=h-16;g.strokeStyle=K.mut;g.lineWidth=3.5;g.beginPath();g.moveTo(L+4,ly);g.lineTo(L+30,ly);g.stroke();ptxt(g,LV[q.lv].n+'高空锋线',L+36,ly,12,'left');
+ const ox=L+36+g.measureText(LV[q.lv].n+'高空锋线').width+22;g.strokeStyle=K.ink;g.lineWidth=1.2;g.beginPath();g.arc(ox,ly,5.5,0,7);g.stroke();g.beginPath();g.moveTo(ox-3,ly);g.lineTo(ox+3,ly);g.moveTo(ox,ly-3);g.lineTo(ox,ly+3);g.stroke();ptxt(g,'机场',ox+10,ly,12,'left');
+}
+
+// temperature profile (SVG)
+const Tc=z=>4-6.5*z,Tw=z=>12-6*z;
+const Tof=(z,hk)=>{if(hk===null)return Tw(z);if(hk===Infinity||hk>=TOP)return Tc(z);if(z<=hk)return Tc(z);if(z>=hk+0.4)return Tw(z);return Tc(hk)+(Tw(hk+0.4)-Tc(hk))*(z-hk)/0.4;};
+function profile(svg,hk,lvKm,bare){
+ const X0=44,X1=290,Y0=168,Y1=12,tx=T=>X0+(T+36)/(20+36)*(X1-X0),ty=z=>Y0-z/TOP*(Y0-Y1);
+ let out='';
+ for(const T of[-30,-20,-10,0,10]){out+=`<line x1="${tx(T)}" x2="${tx(T)}" y1="${Y1}" y2="${Y0}" stroke="currentColor" opacity=".12"/><text x="${tx(T)}" y="${Y0+16}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${T}</text>`;}
+ for(const z of[0,1.5,3,5.5]){const on=!bare&&z===lvKm;out+=`<line x1="${X0}" x2="${X1}" y1="${ty(z)}" y2="${ty(z)}" stroke="currentColor" opacity="${on?0.5:0.12}"${on?' stroke-dasharray="5 4"':''}/><text x="${X0-6}" y="${ty(z)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${z}</text>`;}
+ out+=`<text x="${X0-6}" y="${Y1-2}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">km</text><text x="${X1}" y="${Y0+16}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">°C</text>`;
+ const pts=[];for(let i=0;i<=120;i++){const z=i*TOP/120;pts.push(tx(Tof(z,hk)).toFixed(1)+','+ty(z).toFixed(1));}
+ out+=`<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>`;
+ if(!bare&&hk!==null&&hk!==Infinity&&hk<TOP){const x1=tx(Tof(hk,hk)),x2=tx(Tof(hk+0.4,hk));out+=`<line x1="${x1}" y1="${ty(hk)}" x2="${x2}" y2="${ty(hk+0.4)}" stroke="var(--warm)" stroke-width="4" stroke-linecap="round"/><text x="${x2+8}" y="${ty(hk+0.2)+4}" font-size="13" font-weight="700" fill="var(--warm)">逆温（锋面）</text>`;}
+ svg.innerHTML=out;
+}
+
+const $=id=>document.getElementById(id);
+const main=$('main'),thumbs=[...document.querySelectorAll('.vb canvas')],vbs=[...document.querySelectorAll('.vb')],tabs=[...document.querySelectorAll('.tab')],lvb=[...document.querySelectorAll('#lvs button')];
+const DEF={cold:0.62,warm:0.48,stat:0.27};
+const S={type:'cold',t:1,p:DEF.cold,lv:1};
+let play=false,tT=null,running=false,last=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const xf=()=>{const r=CFG[S.type].rng;return r[0]+(r[1]-r[0])*S.p;};
+const phase=()=>{const f=xf();if(S.type==='cold')return PX>f+0.03?0:PX>=f-0.35?1:2;if(S.type==='warm')return PX>f+0.55?0:PX>=f-0.02?1:2;return PX>=f-0.02?1:3;};
+function draw(th){
+ const f=xf();
+ render(main,{type:S.type,xf:f,t:S.t,s:1},{P:{x:PX},lv:S.lv,allLv:true,help:true,axis:true});
+ if(th!==false)thumbs.forEach((cv,i)=>render(cv,{type:S.type,xf:f,t:i,s:1},{mini:1,lv:S.lv,allLv:true}));
+ const v=Math.round(S.t);
+ vbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v)));
+ tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===S.type)));
+ lvb.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===S.lv)));
+ $('view').value=S.t;$('pos').value=S.p;
+ $('posl').textContent=S.type==='stat'?'锋的摆动':'锋的位置';
+ $('how').textContent=HOW[S.type][v];
+ const w=WX[S.type][phase()];
+ $('ph').textContent=w.ph;$('cT').textContent=w.T;$('cP').textContent=w.P;$('cW').textContent=w.W;$('pn').textContent=w.n;
+ $('play').textContent=play?'暂停':'播放移动';
+ const hk=frontKm(S.type,f,PX),L=LV[S.lv];
+ let tx;
+ if(hk===null)tx='P 在地面锋线的暖气团一侧，头顶没有锋面：整层都是暖气团，气温随高度递减，没有锋面逆温。';
+ else if(hk===Infinity)tx='P 深入冷气团内部，锋面高于图中的 6 km，近地面到高空都是冷气团。';
+ else tx='锋面在 P 上空约 '+hk.toFixed(1)+' km：下面是冷气团，上面是暖气团，锋面处气温随高度升高（逆温）。'+(hk<L.km?'锋面低于 '+L.n+'，所以 P 正处在地面锋线和 '+L.n+' 锋线之间。':'锋面高于 '+L.n+'，所以 P 在 '+L.n+' 锋线的冷气团一侧。');
+ $('pv').textContent=tx;
+ profile($('prof'),hk,L.km);
+}
+function tick(ts){
+ const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;
+ if(tT!==null){const dv=tT-S.t,st=dt*1.7;if(Math.abs(dv)<=st){S.t=tT;tT=null;}else S.t+=Math.sign(dv)*st;}
+ if(play){S.p+=dt*(S.type==='stat'?0.16:0.09);if(S.p>1){if(S.type==='stat'){S.p=1;play=false;}else S.p=0;}}
+ draw();
+ if(play||tT!==null)requestAnimationFrame(tick);else running=false;
+}
+const kick=()=>{if(!running){running=true;last=0;requestAnimationFrame(tick);}};
+vbs.forEach((b,i)=>b.addEventListener('click',()=>{if(reduce.matches){S.t=i;tT=null;draw();}else{tT=i;kick();}}));
+tabs.forEach(b=>b.addEventListener('click',()=>{S.type=b.dataset.t;S.p=DEF[S.type];draw();}));
+lvb.forEach((b,i)=>b.addEventListener('click',()=>{S.lv=i;draw();}));
+$('view').addEventListener('input',e=>{tT=null;S.t=+e.target.value;draw();});
+$('pos').addEventListener('input',e=>{S.p=+e.target.value;draw();});
+$('play').addEventListener('click',()=>{play=!play;if(play&&S.p>=1)S.p=0;draw();if(play)kick();});
+
+// quiz
+const qcv=$('qcv'),ocv=[...document.querySelectorAll('.opt canvas')],obs=[...document.querySelectorAll('.opt')],qmb=[...document.querySelectorAll('#qmode button')];
+const MID={cold:0.15,warm:-0.25,stat:0};
+let Q=null,mode='exam';const score=[0,0];
+const side=v=>v>0?'B 侧（东）':'A 侧（西）';
+const NM={cold:'冷锋',warm:'暖锋',stat:'准静止锋'};
+const explainBasic=q=>{const s=q.s;
+ if(q.type==='cold')return'冷锋：蓝三角指向'+side(s)+'，锋向那边移动，三角背面的'+side(-s)+'是冷气团。剖面上冷气团楔在'+side(-s)+'的锋面下，锋面陡，雨区窄、在锋后。';
+ if(q.type==='warm')return'暖锋：红半圆指向'+side(s)+'，那里是冷气团；暖气团从'+side(-s)+'沿平缓锋面向'+side(s)+'爬升，雨区宽、在锋前。';
+ return'准静止锋：蓝三角指向暖气团（'+side(-s)+'），红半圆指向冷气团（'+side(s)+'）。剖面上冷气团楔在'+side(s)+'的锋面下，两股气流相向，雨区宽、在冷气团一侧。';};
+// exam: place the surface front so that P has relation r ('under' | 'ahead' | 'behind')
+const placeF=(type,s,px,r,lv)=>{const C=CFG[type],pc=px*s,off=Math.abs(C.xs(zOf(LV[lv].km),0));
+ const d=r==='under'?Math.max(0.12,off*0.5):r==='ahead'?-0.32:off+0.14;return pc-C.cs*d;};
+function drawQ(){if(!Q)return;
+ if(Q.m==='basic'){
+  render(qcv,{type:Q.type,s:Q.s,xf:MID[Q.type],t:Q.dir?2:0},{quiz:1,plain:!Q.dir});
+  Q.opts.forEach((o,i)=>render(ocv[i],{type:o.type,s:o.s,xf:MID[o.type],t:Q.dir?0:2},{quiz:1,plain:!!Q.dir}));
+ }else{
+  examPlan(qcv,Q);
+  Q.opts.forEach((o,i)=>examSec(ocv[i],{type:Q.type,s:o.s,f:o.f,px:Q.px}));
+  profile($('qprof'),Q.hk,LV[Q.lv].km,true);
+ }}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function newQ(){
+ obs.forEach(b=>b.classList.remove('ok','no'));
+ qmb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));
+ $('qp').hidden=mode!=='exam';$('c1').hidden=mode!=='exam';
+ if(mode==='basic'){
+  const ts=['cold','warm','stat'],type=ts[Math.random()*3|0],s=Math.random()<0.5?1:-1,dir=Math.random()<0.5?0:1;
+  const opts=shuffle(type==='stat'?[{type:'stat',s:1},{type:'stat',s:-1},{type:'warm',s},{type:'cold',s:-s}]:[{type:'cold',s:1},{type:'cold',s:-1},{type:'warm',s:1},{type:'warm',s:-1}]);
+  Q={m:'basic',type,s,dir,opts,ans:opts.findIndex(o=>o.type===type&&o.s===s),done:false};
+  $('qt').textContent=dir?'这是沿 AB 的剖面图（A 西 B 东）。对应的天气图（俯视图）是哪一幅？':'这是 AB 一带的天气图（A 西 B 东）。沿 AB 的剖面图是哪一幅？';
+ }else{
+  const type=Math.random()<0.6?'cold':'warm',s=Math.random()<0.5?1:-1;
+  const lv=type==='cold'?(Math.random()<0.7?1:2):(Math.random()<0.6?0:1);
+  const rs=['under','under','ahead','behind'],r=rs[Math.random()*4|0];
+  const px=Math.random()*0.3-0.15;
+  const f=placeF(type,s,px,r,lv),hk=frontKm(type,f,px*s);
+  const alt=r==='ahead'?'under':'ahead';
+  const opts=shuffle([{s,r},{s,r:alt},{s:-s,r},{s:-s,r:alt}]).map(o=>({...o,f:placeF(type,o.s,px,o.r,lv)}));
+  Q={m:'exam',type,s,lv,r,px,f,hk,opts,ans:opts.findIndex(o=>o.s===s&&o.r===r),done:false};
+  const mv=type==='cold'?'冷空气自'+(s>0?'西向东':'东向西')+'推进':'暖空气自'+(s>0?'西向东':'东向西')+'推进，'+(s>0?'东':'西')+'侧为冷气团';
+  $('qt').textContent='某日 20 时，一架航班降落某机场，此时机场附近有一'+NM[type]+'（'+mv+'）。图 1 为 20 时 '+LV[lv].n+' 高空锋线与机场位置，图 2 为此时机场上空气温随高度的变化。当日 20 时，机场与锋面之间位置关系示意正确的是';
+ }
+ $('fb').textContent='点一幅你认为正确的图。';
+ drawQ();
+}
+const explainExam=q=>{const C=CFG[q.type],coldS=C.cs*q.s>0?'东侧':'西侧',L=LV[q.lv];
+ let t=NM[q.type]+'的冷气团在'+coldS+'，锋面向'+coldS+'抬升，'+L.n+' 锋线落在地面锋线的'+coldS+'（'+C.off+'）。';
+ if(q.hk===null)t+='气温曲线没有逆温，机场上空没有锋面，机场在地面锋线的暖气团一侧。';
+ else if(q.hk===Infinity)t+='气温曲线整层递减且偏冷，机场深入冷气团内部。';
+ else t+='气温曲线在约 '+q.hk.toFixed(1)+' km 出现逆温，说明锋面就在机场上空这个高度'+(q.hk<L.km?'（低于 '+L.n+'），机场位于地面锋线与 '+L.n+' 锋线之间':'（高于 '+L.n+'），机场在 '+L.n+' 锋线的冷气团一侧')+'，处在锋面下方的冷气团中。';
+ return t;};
+obs.forEach((b,i)=>b.addEventListener('click',()=>{if(!Q||Q.done)return;Q.done=true;score[1]++;const ok=i===Q.ans;if(ok)score[0]++;
+ obs[Q.ans].classList.add('ok');if(!ok)b.classList.add('no');
+ const fb=$('fb');fb.textContent='';const st=document.createElement('strong');st.className=ok?'y':'n';st.textContent=ok?'答对了。':'再想想：正确的是'+'①②③④'[Q.ans]+'。';fb.append(st,' '+(Q.m==='basic'?explainBasic(Q):explainExam(Q)));
+ $('score').textContent='答对 '+score[0]+' / '+score[1];}));
+$('next').addEventListener('click',newQ);
+qmb.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;newQ();}));
+
+const redraw=()=>{draw();drawQ();};
+const ro=new ResizeObserver(redraw);[main,qcv,...thumbs,...ocv].forEach(c=>ro.observe(c));
+const themeObs=new MutationObserver(()=>{pal();redraw();});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{pal();redraw();});
+if(document.fonts)document.fonts.ready.then(redraw);
+
+const start=d=>{d=d||{};if(CFG[d.type])S.type=d.type;if(typeof d.t==='number')S.t=Math.max(0,Math.min(2,d.t));if(typeof d.p==='number')S.p=Math.max(0,Math.min(1,d.p));if(d.lv===0||d.lv===1||d.lv===2)S.lv=d.lv;if(d.mode==='basic')mode='basic';pal();newQ();draw();};
+window.claude?.hot?.snapshot(()=>({type:S.type,t:S.t,p:S.p,lv:S.lv,mode}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
